@@ -4,676 +4,1381 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#080b12">
-<title>Additive Manufacturing | Colloquium Presentation</title>
+<meta name="theme-color" content="#090d14">
+<title>Additive Manufacturing — The Next Step in Mold Production</title>
 
 <style>
-:root {
-  --bg:#080b12;
-  --panel:#111827;
-  --panel2:#172235;
-  --accent:#63d5ff;
-  --gold:#e8bd72;
-  --text:#f4f6fb;
-  --muted:#a5b0c1;
-  --border:rgba(255,255,255,.12);
+:root{
+  --bg:#090d14;
+  --panel:#111a27;
+  --panel2:#172334;
+  --line:rgba(160,190,220,.18);
+  --text:#edf4fc;
+  --muted:#9aabc0;
+  --cyan:#55d9e8;
+  --blue:#6c9cff;
+  --amber:#ffbd69;
+  --green:#77d6a5;
+  --red:#ff7f87;
+  --radius:18px;
+  --shadow:0 24px 70px rgba(0,0,0,.38);
 }
-* {box-sizing:border-box}
-html,body {
-  margin:0;width:100%;height:100%;
-  background:var(--bg);color:var(--text);
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0;background:var(--bg);color:var(--text);
   font-family:Inter,Segoe UI,Arial,sans-serif;
   overflow:hidden;
 }
-button {font:inherit}
-#app {height:100%;display:flex;flex-direction:column}
-header {
-  height:58px;flex-shrink:0;
+button,input{font:inherit}
+button{cursor:pointer}
+a{color:var(--cyan)}
+.topbar{
+  height:64px;position:fixed;inset:0 0 auto 0;z-index:30;
   display:flex;align-items:center;justify-content:space-between;
-  padding:0 4vw;border-bottom:1px solid var(--border);
-  background:rgba(8,11,18,.9);z-index:5;
+  padding:0 24px;background:rgba(9,13,20,.88);
+  backdrop-filter:blur(16px);border-bottom:1px solid var(--line)
 }
-.brand {font-size:12px;letter-spacing:2px;color:var(--accent);font-weight:700}
-.header-right {display:flex;align-items:center;gap:15px}
-.counter {font-size:12px;color:var(--muted)}
-main {position:relative;flex:1;min-height:0;overflow:hidden}
-.slide {
-  position:absolute;inset:0;
-  padding:clamp(22px,5vw,75px);
-  display:flex;flex-direction:column;justify-content:center;
-  overflow:auto;
-  opacity:0;pointer-events:none;
-  transform:scale(.88);
-  transition:opacity .55s ease,transform .75s cubic-bezier(.2,.8,.2,1);
-  background:
-    radial-gradient(ellipse at 85% 15%,rgba(38,112,160,.13),transparent 40%),
-    radial-gradient(ellipse at 10% 90%,rgba(185,142,72,.07),transparent 40%),
-    var(--bg);
+.brand{display:flex;align-items:center;gap:12px;font-size:12px;
+  font-weight:800;letter-spacing:2px;text-transform:uppercase}
+.brand-mark{
+  width:29px;height:29px;border:1px solid var(--cyan);
+  transform:rotate(45deg);display:grid;place-items:center;
+  box-shadow:0 0 18px rgba(85,217,232,.2)
 }
-.slide.active {
-  opacity:1;pointer-events:auto;transform:scale(1);
+.brand-mark span{transform:rotate(-45deg);color:var(--cyan)}
+.top-actions{display:flex;align-items:center;gap:9px}
+.toolbtn,.navbtn,.smallbtn{
+  color:var(--text);background:var(--panel);
+  border:1px solid var(--line);border-radius:10px;
+  padding:9px 13px;font-size:12px;transition:.2s
 }
-.slide::after {
-  content:"";position:absolute;inset:12px;
-  border:1px solid rgba(255,255,255,.035);
-  pointer-events:none;
+.toolbtn:hover,.navbtn:hover,.smallbtn:hover{
+  border-color:var(--cyan);color:var(--cyan);transform:translateY(-1px)
 }
-.eyebrow {
-  color:var(--accent);font-size:11px;
-  text-transform:uppercase;letter-spacing:3px;
-  margin-bottom:18px;font-weight:700;
+.progress-track{position:fixed;top:63px;left:0;right:0;height:2px;z-index:35;background:#172333}
+.progress{height:100%;width:0;background:linear-gradient(90deg,var(--cyan),var(--blue));transition:.3s}
+.deck{
+  position:relative;height:100dvh;padding-top:64px;
 }
-h1 {font-size:clamp(38px,7vw,88px);line-height:1.04;margin:0 0 24px;max-width:1050px}
-h2 {font-size:clamp(29px,4.4vw,55px);margin:0 0 25px;line-height:1.12}
-h3 {font-size:18px;margin:0 0 12px;color:var(--accent)}
-p,li {font-size:clamp(14px,1.35vw,18px);line-height:1.7;color:#c5ceda}
-strong {color:#fff}
-.subtitle {font-size:clamp(16px,2vw,24px);color:var(--muted)}
-.gold {color:var(--gold)}
-.accent {color:var(--accent)}
-.grid {
-  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
-  gap:17px;margin-top:20px;
+.slide{
+  display:none;height:calc(100dvh - 64px);
+  overflow-y:auto;padding:clamp(25px,5vw,75px);
+  animation:enter .45s ease both;
 }
-.grid.three {grid-template-columns:repeat(3,minmax(0,1fr))}
-.card {
-  padding:23px;border:1px solid var(--border);
-  background:linear-gradient(145deg,rgba(30,46,68,.75),rgba(12,18,29,.8));
-  border-radius:14px;
+.slide.active{display:block}
+@keyframes enter{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+.slide-inner{max-width:1250px;margin:auto;min-height:100%;display:flex;flex-direction:column}
+.eyebrow{
+  color:var(--cyan);font-size:11px;font-weight:800;
+  letter-spacing:3px;text-transform:uppercase;margin-bottom:16px
 }
-.card p {font-size:14px;margin-bottom:0}
-.number {font-size:clamp(30px,4vw,50px);font-weight:750;color:var(--accent)}
-.small {font-size:12px;color:var(--muted)}
-ul {padding-left:22px}
-li {margin:8px 0}
-.columns {display:grid;grid-template-columns:1fr 1fr;gap:35px;align-items:center}
-.visual {
-  min-height:250px;border:1px solid var(--border);
-  border-radius:16px;background:linear-gradient(135deg,#18283c,#0d1421);
-  padding:25px;display:flex;align-items:center;justify-content:center;
+h1,h2,h3,p{margin-top:0}
+h1{font-size:clamp(42px,7vw,88px);line-height:.98;letter-spacing:-4px;max-width:950px}
+h2{font-size:clamp(32px,5vw,55px);letter-spacing:-2px;line-height:1.04;margin-bottom:18px}
+h3{font-size:18px;line-height:1.25}
+.lead{font-size:clamp(17px,2vw,22px);line-height:1.6;color:#c1d0df;max-width:850px}
+.muted{color:var(--muted)}
+.cyan{color:var(--cyan)}
+.amber{color:var(--amber)}
+.green{color:var(--green)}
+.red{color:var(--red)}
+.rule{height:1px;background:var(--line);margin:24px 0}
+.grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:15px}
+.card{
+  grid-column:span 4;background:linear-gradient(145deg,rgba(23,35,52,.95),rgba(14,22,33,.95));
+  border:1px solid var(--line);border-radius:var(--radius);
+  padding:22px;box-shadow:var(--shadow);position:relative;overflow:hidden
 }
-.nested {
-  border:1px solid rgba(99,213,255,.6);
-  padding:17px;border-radius:12px;width:100%;
-  box-shadow:0 0 35px rgba(99,213,255,.08);
+.card.wide{grid-column:span 8}
+.card.full{grid-column:1/-1}
+.card.half{grid-column:span 6}
+.card:before{
+  content:"";position:absolute;inset:0 auto 0 0;width:2px;
+  background:linear-gradient(transparent,var(--cyan),transparent);opacity:.55
 }
-.nested .nested {
-  border-color:rgba(232,189,114,.6);
-  background:rgba(232,189,114,.04);
+.card p{color:var(--muted);line-height:1.55;font-size:14px}
+.card h3{margin-bottom:10px}
+.metric{font-size:clamp(32px,4vw,48px);font-weight:800;letter-spacing:-2px;color:var(--cyan)}
+.metric-label{font-size:12px;color:var(--muted);margin-top:5px}
+.topic{
+  width:100%;text-align:left;color:var(--text);
+  background:linear-gradient(145deg,#172638,#101925);
+  border:1px solid var(--line);border-radius:15px;padding:17px;
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  transition:.2s
 }
-.nested .nested .nested {border-color:#fff}
-.nested-label {font-size:10px;letter-spacing:2px;color:var(--accent)}
-.statline {height:7px;background:#293548;border-radius:8px;overflow:hidden;margin:12px 0}
-.statline span {display:block;height:100%;background:var(--accent);border-radius:8px}
-table {border-collapse:collapse;width:100%;margin-top:15px;font-size:13px}
-td,th {border-bottom:1px solid var(--border);padding:12px;text-align:left}
-th {color:var(--accent)}
-td {color:#d1d9e5}
-footer {
-  height:64px;flex-shrink:0;display:flex;align-items:center;
-  justify-content:space-between;padding:0 4vw;
-  border-top:1px solid var(--border);background:#090d15;
+.topic:hover{border-color:var(--cyan);transform:translateY(-2px);box-shadow:0 10px 28px #0005}
+.topic strong{display:block;font-size:14px}
+.topic small{display:block;color:var(--muted);font-size:11px;margin-top:5px;line-height:1.4}
+.topic .arrow{color:var(--cyan);font-size:20px}
+.topic-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.pill{
+  display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);
+  padding:6px 10px;border-radius:30px;font-size:10px;
+  color:var(--muted);text-transform:uppercase;letter-spacing:1px
 }
-.controls {display:flex;gap:9px}
-.btn {
-  background:#172235;color:white;border:1px solid var(--border);
-  padding:10px 16px;border-radius:8px;cursor:pointer;
+.pill.measured{color:var(--green);border-color:#77d6a555}
+.pill.model{color:var(--amber);border-color:#ffbd6955}
+.pill.claim{color:var(--red);border-color:#ff7f8755}
+.slide-footer{
+  display:flex;justify-content:space-between;align-items:center;
+  margin-top:auto;padding-top:35px;color:#71849a;font-size:11px
 }
-.btn:hover {border-color:var(--accent);color:var(--accent)}
-.progress {position:absolute;bottom:0;left:0;height:3px;background:var(--accent);transition:width .3s}
-.nav {
-  position:fixed;inset:0;background:rgba(4,7,13,.96);
-  z-index:10;display:none;overflow:auto;padding:35px;
+.hero{justify-content:center;position:relative}
+.hero:after{
+  content:"";position:absolute;right:-12%;top:8%;width:55vw;height:55vw;
+  border:1px solid #55d9e81c;border-radius:50%;
+  box-shadow:0 0 0 50px #55d9e808,0 0 0 100px #55d9e805;
+  pointer-events:none
 }
-.nav.open {display:block}
-.navgrid {display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
-.navitem {
-  background:var(--panel);border:1px solid var(--border);
-  border-radius:10px;padding:17px;color:white;cursor:pointer;text-align:left;
+.hero-content{position:relative;z-index:1}
+.hero-sub{font-size:13px;letter-spacing:3px;text-transform:uppercase;color:var(--muted)}
+.hero-line{height:2px;width:110px;background:var(--cyan);margin:25px 0}
+.hero-meta{display:flex;gap:25px;flex-wrap:wrap;color:var(--muted);font-size:12px}
+.hero-meta strong{color:var(--text);display:block;margin-bottom:5px}
+.chartbox{
+  background:#0b131e;border:1px solid var(--line);border-radius:15px;
+  padding:18px;min-width:0
 }
-.navitem:hover {border-color:var(--accent)}
-.navitem small {display:block;color:var(--muted);margin-top:8px}
-.close {float:right}
-#toast {color:var(--muted);font-size:11px}
-@media(max-width:700px) {
-  header {height:48px}
-  footer {height:58px;padding:0 12px}
-  .brand {font-size:9px;letter-spacing:1px}
-  .btn {padding:9px 11px;font-size:12px}
-  .grid,.grid.three,.columns {grid-template-columns:1fr}
-  .slide {padding:28px 23px 35px}
-  .visual {min-height:180px}
-  .card {padding:17px}
-  table {font-size:11px}
-  td,th {padding:8px 5px}
+.chartbox h3{font-size:14px}
+.chartbox svg{width:100%;height:auto;display:block;overflow:visible}
+.chart-caption{font-size:11px;color:var(--muted);line-height:1.5;margin-top:12px}
+.bar{fill:var(--cyan)}
+.bar.alt{fill:var(--blue)}
+.bar.amber{fill:var(--amber)}
+.chart-label{fill:#c5d3e2;font-size:11px}
+.chart-value{fill:#fff;font-size:12px;font-weight:bold}
+.chart-axis{stroke:#526579;stroke-width:1}
+.flow{display:flex;align-items:stretch;gap:9px;flex-wrap:wrap}
+.flow-step{
+  flex:1;min-width:120px;background:#142233;border:1px solid var(--line);
+  border-radius:12px;padding:16px;text-align:center
 }
-@media(min-width:1500px) {
-  .slide {padding-left:10vw;padding-right:10vw}
+.flow-step b{display:block;font-size:13px;margin-bottom:7px}
+.flow-step small{font-size:11px;color:var(--muted);line-height:1.4}
+.flow-arrow{align-self:center;color:var(--cyan);font-size:20px}
+.formula{
+  font-family:Consolas,monospace;background:#08111b;
+  border:1px solid #55d9e844;border-radius:12px;
+  padding:16px;color:var(--cyan);font-size:14px;line-height:1.7;
+  overflow-wrap:anywhere
 }
-@media(prefers-reduced-motion:reduce) {
-  *,*::before,*::after {transition:none!important;animation:none!important}
+.note{
+  border-left:3px solid var(--amber);background:#ffbd6910;
+  padding:14px 17px;border-radius:0 10px 10px 0;
+  color:#d5c6ae;font-size:13px;line-height:1.55
+}
+table{width:100%;border-collapse:collapse;font-size:12px}
+th,td{text-align:left;padding:12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--cyan);font-weight:700}
+td{color:#c4d1df}
+.table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:13px;background:#0d1621}
+.overlay{
+  display:none;position:fixed;inset:0;z-index:60;
+  background:rgba(2,6,12,.78);backdrop-filter:blur(13px);
+  align-items:center;justify-content:center;padding:18px
+}
+.overlay.open{display:flex}
+.detail{
+  width:min(920px,100%);max-height:90dvh;overflow-y:auto;
+  background:linear-gradient(145deg,#172638,#0b121d);
+  border:1px solid #55d9e855;border-radius:22px;
+  box-shadow:0 35px 100px #000b;padding:clamp(20px,4vw,36px);
+  animation:zoom .25s ease
+}
+@keyframes zoom{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:scale(1)}}
+.detail-head{display:flex;justify-content:space-between;gap:20px;align-items:flex-start}
+.detail h2{font-size:clamp(26px,4vw,42px);margin:12px 0}
+.close{
+  background:#26374a;border:1px solid var(--line);color:white;
+  width:38px;height:38px;border-radius:50%;font-size:20px;flex:none
+}
+.detail-body{color:#c4d1df;line-height:1.65;font-size:14px}
+.detail-body h3{color:var(--text);margin-top:24px}
+.detail-body ul{padding-left:20px}
+.detail-body li{margin:8px 0}
+.detail-body .topic-grid{margin:18px 0}
+.detail-body .topic{padding:13px}
+.detail-body .formula{margin:15px 0}
+.detail-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:25px}
+.bottom-nav{
+  position:fixed;z-index:25;bottom:15px;left:50%;transform:translateX(-50%);
+  display:flex;align-items:center;gap:8px;padding:7px;
+  border:1px solid var(--line);border-radius:15px;
+  background:rgba(12,19,29,.92);backdrop-filter:blur(14px);
+  box-shadow:0 12px 40px #0008
+}
+.navbtn{padding:9px 14px}
+.counter{font-size:11px;color:var(--muted);min-width:55px;text-align:center}
+.drawer{
+  display:none;position:fixed;inset:64px 0 0;z-index:45;
+  background:rgba(5,9,15,.97);padding:24px;overflow:auto
+}
+.drawer.open{display:block}
+.drawer-inner{max-width:1050px;margin:auto}
+.drawer-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.drawer button{text-align:left}
+.search{
+  width:100%;padding:14px;background:#111d2a;border:1px solid var(--line);
+  border-radius:12px;color:white;margin:15px 0 20px
+}
+.exam-mode .exam-hint{display:block}
+.exam-hint{
+  display:none;color:var(--amber);font-size:11px;
+  margin-top:12px;letter-spacing:.3px
+}
+.footer-note{font-size:11px;color:#74869b;line-height:1.5}
+kbd{border:1px solid #64758a;border-radius:5px;padding:2px 6px;font-size:10px}
+@media(max-width:850px){
+  .card{grid-column:span 6}
+  .card.wide{grid-column:1/-1}
+  .topic-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .drawer-grid{grid-template-columns:repeat(2,1fr)}
+}
+@media(max-width:560px){
+  .topbar{padding:0 12px;height:58px}
+  .brand{font-size:9px;letter-spacing:1px}
+  .brand-mark{width:23px;height:23px}
+  .top-actions{gap:5px}
+  .toolbtn{padding:8px;font-size:10px}
+  .deck{padding-top:58px}
+  .slide{height:calc(100dvh - 58px);padding:27px 18px 90px}
+  h1{letter-spacing:-2px}
+  h2{letter-spacing:-1px}
+  .card,.card.half{grid-column:1/-1}
+  .topic-grid{grid-template-columns:1fr}
+  .drawer{inset:58px 0 0}
+  .drawer-grid{grid-template-columns:1fr}
+  .bottom-nav{bottom:8px}
+  .navbtn{padding:9px 11px}
+  .hero:after{width:90vw;height:90vw;right:-35%;top:15%}
+  .hero-meta{gap:15px}
+  th,td{padding:9px}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*:before,*:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
 }
 </style>
 </head>
 
 <body>
-<div id="app">
-<header>
-  <div class="brand">RESEARCH COLLOQUIUM / 2026</div>
-  <div class="header-right">
-    <span class="counter" id="counter">01 / 17</span>
-    <button class="btn" onclick="toggleNav()">☷ Slides</button>
+<header class="topbar">
+  <div class="brand">
+    <div class="brand-mark"><span>◈</span></div>
+    <span>Thesis Defence / AM × Mold Production</span>
+  </div>
+  <div class="top-actions">
+    <button class="toolbtn" id="examBtn" onclick="toggleExam()">EXAMINER MODE</button>
+    <button class="toolbtn" onclick="toggleDrawer()">☷ INDEX</button>
+    <button class="toolbtn" onclick="toggleFullscreen()">⛶</button>
   </div>
 </header>
+<div class="progress-track"><div class="progress" id="progress"></div></div>
 
-<main id="stage">
+<main class="deck" id="deck">
 
-<!-- 01 -->
-<section class="slide active">
-  <div class="eyebrow">Master Thesis · Research Presentation</div>
-  <h1>Additive Manufacturing:<br><span class="accent">The Next Step</span><br>in Mold Production</h1>
-  <p class="subtitle">A comparative investigation of additive, subtractive and hybrid manufacturing strategies.</p>
-  <div class="grid">
-    <div class="card">
-      <h3>Presented by</h3>
-      <p><strong>Niraj Sujit Naidu</strong></p>
-    </div>
-    <div class="card">
-      <h3>Research focus</h3>
-      <p>Mold tooling · Material efficiency · Energy · Conformal cooling</p>
-    </div>
-  </div>
-  <p class="small">MASTER THESIS PRESENTATION</p>
+<!-- 01 TITLE -->
+<section class="slide active" data-title="Title">
+<div class="slide-inner hero">
+<div class="hero-content">
+<div class="eyebrow">Engineering Research · Thesis Presentation</div>
+<p class="hero-sub">The future of mold production</p>
+<h1>Additive Manufacturing:<br><span class="cyan">The Next Step</span><br>in Mold Production</h1>
+<div class="hero-line"></div>
+<p class="lead">A comparative investigation of conventional machining, metal additive manufacturing and hybrid production strategies.</p>
+<div class="hero-meta">
+<div><strong>Author</strong>Niraj Sujit Naidu</div>
+<div><strong>Research focus</strong>Material · Energy · Cooling · Economics</div>
+<div><strong>Presentation</strong>Thesis Defence</div>
+</div>
+<p class="exam-hint">EXAMINER MODE: Open any highlighted technical term to reveal its definition, evidence and calculations.</p>
+</div>
+<div class="slide-footer"><span>01 / 17</span><span>ADD → DESIGN → OPTIMIZE</span></div>
+</div>
 </section>
 
-<!-- 02 -->
-<section class="slide">
-  <div class="eyebrow">01 / Background</div>
-  <h2>Why rethink mold production?</h2>
-  <div class="columns">
-    <div>
-      <p>Conventional mold production relies heavily on subtractive machining. Material is removed from solid blocks to create the required geometry.</p>
-      <p>Additive manufacturing introduces a different approach: building components layer by layer and enabling internal geometries that conventional machining cannot easily produce.</p>
-      <p class="gold">The opportunity is not simply printing a mold. It is redesigning how the mold performs.</p>
-    </div>
-    <div class="visual">
-      <div class="nested">
-        <div class="nested-label">MANUFACTURING EVOLUTION</div>
-        <div class="nested">
-          <h3>Conventional CNC</h3>
-          <p>Remove material</p>
-        </div>
-        <div class="nested">
-          <h3>Additive Manufacturing</h3>
-          <p>Build complex geometry</p>
-        </div>
-        <div class="nested">
-          <h3 class="gold">Hybrid Manufacturing</h3>
-          <p>Combine both processes</p>
-        </div>
-      </div>
-    </div>
-  </div>
+<!-- 02 BACKGROUND -->
+<section class="slide" data-title="Background">
+<div class="slide-inner">
+<div class="eyebrow">01 — Context</div>
+<h2>Why does mold production need to evolve?</h2>
+<p class="lead">Molds are not simply blocks of metal. Their geometry, cooling performance, manufacturing route and service life directly influence production efficiency.</p>
+<div class="grid">
+<div class="card">
+<div class="metric">CNC</div><h3>Conventional subtractive manufacturing</h3>
+<p>Material is removed from a solid billet through milling, drilling, turning and finishing operations.</p>
+<button class="topic" onclick="openTopic('cnc')"><span><strong>Explore CNC machining</strong><small>Process, tooling, material removal and energy</small></span><span class="arrow">↗</span></button>
+</div>
+<div class="card">
+<div class="metric">AM</div><h3>Metal additive manufacturing</h3>
+<p>Metal is built layer by layer, enabling complex internal geometries that conventional tools cannot easily produce.</p>
+<button class="topic" onclick="openTopic('am')"><span><strong>Explore metal AM</strong><small>PBF, DED, supports and post-processing</small></span><span class="arrow">↗</span></button>
+</div>
+<div class="card">
+<div class="metric">HYBRID</div><h3>Combining both technologies</h3>
+<p>Additive manufacturing creates complex functional regions; CNC machining delivers dimensional accuracy and surface finish.</p>
+<button class="topic" onclick="openTopic('hybrid')"><span><strong>Explore hybrid manufacturing</strong><small>Where each process adds value</small></span><span class="arrow">↗</span></button>
+</div>
+<div class="card full">
+<h3>The manufacturing problem</h3>
+<div class="flow">
+<div class="flow-step"><b>Solid billet</b><small>Large starting volume</small></div>
+<div class="flow-arrow">→</div>
+<div class="flow-step"><b>Material removal</b><small>Machining and chip generation</small></div>
+<div class="flow-arrow">→</div>
+<div class="flow-step"><b>Finished mold</b><small>Functional geometry</small></div>
+<div class="flow-arrow">→</div>
+<div class="flow-step"><b>Production</b><small>Cooling and cycle performance</small></div>
+</div>
+<p class="muted" style="margin-top:18px">The question is not whether one technology is universally superior. It is where each process should be used.</p>
+</div>
+</div>
+<div class="slide-footer"><span>02 / 17</span><span>THE CONTEXT</span></div>
+</div>
 </section>
 
-<!-- 03 -->
-<section class="slide">
-  <div class="eyebrow">02 / Problem statement</div>
-  <h2>Manufacturing faces a <span class="accent">trade-off</span></h2>
-  <div class="grid three">
-    <div class="card">
-      <h3>Material waste</h3>
-      <div class="number">30.8%</div>
-      <p>Calculated share of purchased steel removed as chips in the case study.</p>
-    </div>
-    <div class="card">
-      <h3>Design constraints</h3>
-      <p>Conventional machining restricts the creation of complex internal cooling channels and lattice structures.</p>
-    </div>
-    <div class="card">
-      <h3>Economic uncertainty</h3>
-      <p>AM can require high investment, expensive powder and additional finishing operations.</p>
-    </div>
-  </div>
-  <p class="gold">The central problem: Does additive manufacturing actually deliver an overall advantage?</p>
+<!-- 03 PROBLEM -->
+<section class="slide" data-title="Problem Statement">
+<div class="slide-inner">
+<div class="eyebrow">02 — Research problem</div>
+<h2>One manufacturing route cannot optimize everything.</h2>
+<p class="lead">Conventional machining offers established accuracy and production capability, but complex internal channels and material-efficient geometries can be difficult to achieve.</p>
+<div class="grid">
+<div class="card half">
+<h3 class="cyan">Problem 01 · Material waste</h3>
+<div class="metric">30.8%</div>
+<p>Material removed in the thesis CNC case calculation, measured against the purchased billet mass.</p>
+<button class="topic" onclick="openTopic('material')"><span><strong>Material-loss calculation</strong><small>Billet, finished mass and removed mass</small></span><span class="arrow">↗</span></button>
+</div>
+<div class="card half">
+<h3 class="amber">Problem 02 · Cooling limitations</h3>
+<div class="metric">Geometry</div>
+<p>Straight-drilled channels are constrained by tool access and cannot always follow the shape of the mold cavity.</p>
+<button class="topic" onclick="openTopic('cooling')"><span><strong>Conformal cooling</strong><small>Channel geometry and thermal performance</small></span><span class="arrow">↗</span></button>
+</div>
+<div class="card full">
+<h3>The central research challenge</h3>
+<p class="lead">Can additive manufacturing reduce material use and enable better mold performance without introducing unacceptable energy, cost, lead-time or quality penalties?</p>
+<div class="note">This is a conditional comparison. The answer depends on the geometry, material, machine, production volume, design strategy and evidence boundary.</div>
+</div>
+</div>
+<div class="slide-footer"><span>03 / 17</span><span>THE PROBLEM</span></div>
+</div>
 </section>
 
-<!-- 04 -->
-<section class="slide">
-  <div class="eyebrow">03 / Research questions and objectives</div>
-  <h2>What does this research investigate?</h2>
-  <div class="card">
-    <h3>Central research question</h3>
-    <p>How do AM strategies change the performance and economics of mold tooling, and when is AM the better alternative?</p>
-  </div>
-  <div class="grid three">
-    <div class="card">
-      <h3>RQ1 · Thermal</h3>
-      <p>How do AM design freedoms change thermal performance and cycle time?</p>
-    </div>
-    <div class="card">
-      <h3>RQ2 · Resources</h3>
-      <p>How much material can AM save, and when do savings carry over to energy and cost?</p>
-    </div>
-    <div class="card">
-      <h3>RQ3 · Selection</h3>
-      <p>Under which conditions is AM, alone or in a hybrid route, the better alternative?</p>
-    </div>
-  </div>
+<!-- 04 QUESTIONS -->
+<section class="slide" data-title="Research Questions">
+<div class="slide-inner">
+<div class="eyebrow">03 — Research direction</div>
+<h2>What does this research investigate?</h2>
+<div class="grid">
+<div class="card full">
+<h3>Central research question</h3>
+<p class="lead">Under which technical and economic conditions can metal additive manufacturing improve mold production compared with conventional CNC machining?</p>
+</div>
+<div class="card half">
+<h3>RQ1 · Material efficiency</h3>
+<p>How do CNC and AM differ in material utilization and material loss?</p>
+</div>
+<div class="card half">
+<h3>RQ2 · Energy demand</h3>
+<p>How do process-energy requirements compare, and which assumptions influence the result?</p>
+</div>
+<div class="card half">
+<h3>RQ3 · Mold performance</h3>
+<p>How can conformal cooling improve thermal performance and cycle time?</p>
+</div>
+<div class="card half">
+<h3>RQ4 · Industrial adoption</h3>
+<p>What technical, economic and operational conditions support AM or hybrid production?</p>
+</div>
+</div>
+<div class="rule"></div>
+<h3>Research objectives</h3>
+<div class="topic-grid">
+<button class="topic" onclick="openTopic('method')"><span><strong>Compare</strong><small>Manufacturing routes and evidence</small></span><span class="arrow">↗</span></button>
+<button class="topic" onclick="openTopic('material')"><span><strong>Quantify</strong><small>Material use and savings</small></span><span class="arrow">↗</span></button>
+<button class="topic" onclick="openTopic('energy')"><span><strong>Evaluate</strong><small>Energy and crossover conditions</small></span><span class="arrow">↗</span></button>
+<button class="topic" onclick="openTopic('cooling')"><span><strong>Investigate</strong><small>Cooling and industrial performance</small></span><span class="arrow">↗</span></button>
+<button class="topic" onclick="openTopic('economics')"><span><strong>Assess</strong><small>Economic decision thresholds</small></span><span class="arrow">↗</span></button>
+<button class="topic" onclick="openTopic('contribution')"><span><strong>Recommend</strong><small>Practical manufacturing strategies</small></span><span class="arrow">↗</span></button>
+</div>
+<div class="slide-footer"><span>04 / 17</span><span>THE QUESTIONS</span></div>
+</div>
 </section>
 
-<!-- 05 -->
-<section class="slide">
-  <div class="eyebrow">04 / Significance</div>
-  <h2>Why does the research matter?</h2>
-  <div class="grid">
-    <div class="card">
-      <h3>Industrial relevance</h3>
-      <p>Supports better decisions when selecting manufacturing routes for mold inserts.</p>
-    </div>
-    <div class="card">
-      <h3>Economic relevance</h3>
-      <p>Explores tooling investment, material costs, production volume and payback.</p>
-    </div>
-    <div class="card">
-      <h3>Environmental relevance</h3>
-      <p>Separates material savings from process-energy savings.</p>
-    </div>
-    <div class="card">
-      <h3>Technical relevance</h3>
-      <p>Examines conformal cooling, lightweighting and topology optimization.</p>
-    </div>
-  </div>
+<!-- 05 SIGNIFICANCE -->
+<section class="slide" data-title="Significance">
+<div class="slide-inner">
+<div class="eyebrow">04 — Relevance</div>
+<h2>Why is this research significant?</h2>
+<p class="lead">The value of AM is not limited to printing a mold faster. It can change the way the mold is designed, cooled, repaired and manufactured.</p>
+<div class="grid">
+<div class="card">
+<h3 class="cyan">Material efficiency</h3>
+<p>Redesign can reduce the amount of metal required in selected mold regions.</p>
+</div>
+<div class="card">
+<h3 class="cyan">Thermal performance</h3>
+<p>Conformal channels can bring coolant closer to the cavity and improve cooling uniformity.</p>
+</div>
+<div class="card">
+<h3 class="cyan">Design freedom</h3>
+<p>Internal channels and lattices can be created where conventional machining access is limited.</p>
+</div>
+<div class="card">
+<h3 class="amber">Industrial reality</h3>
+<p>AM introduces machine investment, build time, energy use, support removal and finishing requirements.</p>
+</div>
+<div class="card">
+<h3 class="amber">Hybrid opportunity</h3>
+<p>Combining additive and subtractive methods can retain the strengths of both routes.</p>
+</div>
+<div class="card">
+<h3 class="amber">Decision support</h3>
+<p>The research develops conditions and thresholds rather than claiming AM is always better.</p>
+</div>
+</div>
+<div class="slide-footer"><span>05 / 17</span><span>WHY IT MATTERS</span></div>
+</div>
 </section>
 
-<!-- 06 -->
-<section class="slide">
-  <div class="eyebrow">05 / Theoretical foundation</div>
-  <h2>Two perspectives guide the research</h2>
-  <div class="columns">
-    <div class="card">
-      <h3>Life-cycle thinking</h3>
-      <p>Manufacturing decisions should consider material flows, process energy, production and the wider life-cycle implications.</p>
-      <div class="statline"><span style="width:80%"></span></div>
-      <p class="small">Material and energy must be evaluated separately.</p>
-    </div>
-    <div class="card">
-      <h3>Resource-efficiency thinking</h3>
-      <p>Efficient design aims to reduce unnecessary material consumption and improve the functional use of resources.</p>
-      <div class="statline"><span style="width:90%"></span></div>
-      <p class="small">Lightweighting is a design decision, not an automatic AM benefit.</p>
-    </div>
-  </div>
+<!-- 06 THEORY -->
+<section class="slide" data-title="Theoretical Foundation">
+<div class="slide-inner">
+<div class="eyebrow">05 — Technical foundation</div>
+<h2>Three manufacturing approaches.</h2>
+<div class="grid">
+<div class="card">
+<h3>01 · CNC machining</h3>
+<p>Subtractive manufacturing using cutting tools to remove material from a workpiece.</p>
+<button class="topic" onclick="openTopic('cnc')"><span><strong>Open CNC technical layer</strong><small>Definitions, workflow and limitations</small></span><span class="arrow">↗</span></button>
+</div>
+<div class="card">
+<h3>02 · Metal AM</h3>
+<p>Layer-based manufacturing, including powder bed fusion and directed energy deposition.</p>
+<button class="topic" onclick="openTopic('am')"><span><strong>Open AM technical layer</strong><small>Processes, supports and finishing</small></span><span class="arrow">↗</span></button>
+</div>
+<div class="card">
+<h3>03 · Hybrid manufacturing</h3>
+<p>Combines additive deposition or powder fusion with conventional finishing and machining.</p>
+<button class="topic" onclick="openTopic('hybrid')"><span><strong>Open hybrid technical layer</strong><small>Feature allocation and workflow</small></span><span class="arrow">↗</span></button>
+</div>
+<div class="card full">
+<h3>Metal additive manufacturing processes</h3>
+<div class="flow">
+<div class="flow-step"><b>PBF / LPBF</b><small>Laser selectively fuses powder layers</small></div>
+<div class="flow-arrow">↔</div>
+<div class="flow-step"><b>DED</b><small>Material deposited into a melt pool</small></div>
+<div class="flow-arrow">↔</div>
+<div class="flow-step"><b>WAAM</b><small>Wire-fed arc deposition</small></div>
+</div>
+<p class="footer-note" style="margin-top:14px">These processes have different material forms, energy demands, dimensional capabilities and finishing requirements. Their results should not be treated as interchangeable.</p>
+</div>
+</div>
+<div class="slide-footer"><span>06 / 17</span><span>THE TECHNOLOGY</span></div>
+</div>
 </section>
 
-<!-- 07 -->
-<section class="slide">
-  <div class="eyebrow">06 / Conceptual framework</div>
-  <h2>From process choice to performance</h2>
-  <div class="visual">
-    <div class="nested" style="text-align:center">
-      <h3>Manufacturing route</h3>
-      <div class="grid">
-        <div class="card">CNC machining</div>
-        <div class="card">Additive manufacturing</div>
-      </div>
-      <div class="nested">
-        <h3>Design decisions</h3>
-        <p>Lightweighting · Conformal cooling · Topology optimization · Hybrid finishing</p>
-      </div>
-      <div class="nested">
-        <h3>Performance outcomes</h3>
-        <p>Material · Energy · Time · Quality · Cost</p>
-      </div>
-      <div class="nested">
-        <h3 class="gold">Manufacturing decision</h3>
-        <p>AM, CNC or hybrid route</p>
-      </div>
-    </div>
-  </div>
+<!-- 07 FRAMEWORK -->
+<section class="slide" data-title="Conceptual Framework">
+<div class="slide-inner">
+<div class="eyebrow">06 — Analytical framework</div>
+<h2>From process choice to manufacturing outcome.</h2>
+<p class="lead">The thesis connects design decisions to material use, energy, performance and economic viability.</p>
+<div class="card full">
+<div class="flow">
+<div class="flow-step"><b>Design choices</b><small>Geometry, infill, topology, channels</small></div>
+<div class="flow-arrow">→</div>
+<div class="flow-step"><b>Process selection</b><small>CNC, AM or hybrid</small></div>
+<div class="flow-arrow">→</div>
+<div class="flow-step"><b>Manufacturing inputs</b><small>Material, energy, time and cost</small></div>
+<div class="flow-arrow">→</div>
+<div class="flow-step"><b>Performance</b><small>Cooling, accuracy and service life</small></div>
+</div>
+</div>
+<div class="grid">
+<div class="card half">
+<h3>Input variables</h3>
+<ul class="muted">
+<li>Starting billet mass</li><li>Finished insert mass</li>
+<li>AM shell and infill assumptions</li><li>Support allowance</li>
+<li>Specific energy and machine boundary</li>
+<li>Production quantity and utilization</li>
+</ul>
+</div>
+<div class="card half">
+<h3>Outcome variables</h3>
+<ul class="muted">
+<li>Material removed or saved</li><li>Process energy</li>
+<li>Cooling and cycle-time change</li><li>Lead time and cost</li>
+<li>Payback and crossover conditions</li>
+<li>Manufacturing route recommendation</li>
+</ul>
+</div>
+</div>
+<button class="topic" onclick="openTopic('framework')"><span><strong>Explore the complete conceptual framework</strong><small>Variable relationships, equations and assumptions</small></span><span class="arrow">↗</span></button>
+<div class="slide-footer"><span>07 / 17</span><span>THE FRAMEWORK</span></div>
+</div>
 </section>
 
-<!-- 08 -->
-<section class="slide">
-  <div class="eyebrow">07 / Methodology</div>
-  <h2>Evidence-based comparative analysis</h2>
-  <div class="grid">
-    <div class="card">
-      <h3>Research approach</h3>
-      <p>Comparative analysis of published industrial cases, studies and technical literature.</p>
-    </div>
-    <div class="card">
-      <h3>Case-study calculations</h3>
-      <p>Recalculation of material mass, energy requirements and break-even conditions.</p>
-    </div>
-    <div class="card">
-      <h3>Evidence classification</h3>
-      <p>Measured industrial data, published results, vendor claims, author calculations and scenarios are distinguished.</p>
-    </div>
-    <div class="card">
-      <h3>Validation approach</h3>
-      <p>Results are compared with the source evidence and the stated assumptions.</p>
-    </div>
-  </div>
-  <p class="gold">The study is a comparative synthesis, not a new experimental manufacturing trial.</p>
+<!-- 08 METHOD -->
+<section class="slide" data-title="Methodology">
+<div class="slide-inner">
+<div class="eyebrow">07 — Research methodology</div>
+<h2>A structured evidence-based comparison.</h2>
+<p class="lead">The thesis synthesizes recent literature and builds a transparent quantitative case model. It does not claim to be an experimental manufacturing trial.</p>
+<div class="grid">
+<div class="card half">
+<h3>Research approach</h3>
+<p>Literature-based comparative analysis, case-study modeling and synthesis of reported industrial evidence.</p>
+</div>
+<div class="card half">
+<h3>Data handling</h3>
+<p>Values are normalized, recalculated where appropriate and kept attached to their source context.</p>
+</div>
+<div class="card full">
+<h3>Evidence classification</h3>
+<div class="topic-grid">
+<button class="topic" onclick="openTopic('evidence')"><span><strong>Measured</strong><small>Physical trial or metered production</small></span><span class="arrow">↗</span></button>
+<button class="topic" onclick="openTopic('evidence')"><span><strong>Validated simulation</strong><small>Simulation checked against measurement</small></span><span class="arrow">↗</span></button>
+<button class="topic" onclick="openTopic('evidence')"><span><strong>Simulation-only</strong><small>Numerical result without experimental check</small></span><span class="arrow">↗</span></button>
+<button class="topic" onclick="openTopic('evidence')"><span><strong>Review-reported</strong><small>Value reported by a literature review</small></span><span class="arrow">↗</span></button>
+<button class="topic" onclick="openTopic('evidence')"><span><strong>Vendor / press claim</strong><small>Commercial or trade-media statement</small></span><span class="arrow">↗</span></button>
+<button class="topic" onclick="openTopic('evidence')"><span><strong>Author calculation</strong><small>Derived from cited inputs</small></span><span class="arrow">↗</span></button>
+</div>
+</div>
+<div class="card full">
+<h3>Methodological sequence</h3>
+<div class="flow">
+<div class="flow-step"><b>Collect</b><small>Identify relevant studies</small></div>
+<div class="flow-arrow">→</div>
+<div class="flow-step"><b>Classify</b><small>Evidence type and maturity</small></div>
+<div class="flow-arrow">→</div>
+<div class="flow-step"><b>Normalize</b><small>Units, baselines and boundaries</small></div>
+<div class="flow-arrow">→</div>
+<div class="flow-step"><b>Calculate</b><small>Material, energy and scenarios</small></div>
+<div class="flow-arrow">→</div>
+<div class="flow-step"><b>Interpret</b><small>Conditions and limitations</small></div>
+</div>
+</div>
+</div>
+<div class="slide-footer"><span>08 / 17</span><span>HOW THE RESEARCH WAS DONE</span></div>
+</div>
 </section>
 
-<!-- 09 -->
-<section class="slide">
-  <div class="eyebrow">08 / Results</div>
-  <h2>Material efficiency: a significant opportunity</h2>
-  <div class="grid three">
-    <div class="card">
-      <div class="number">20.5%</div>
-      <h3>Dense AM</h3>
-      <p>Material saving compared with the CNC case reference.</p>
-    </div>
-    <div class="card">
-      <div class="number">71.2%</div>
-      <h3>25% infill</h3>
-      <p>Material saving through a lightweighted design scenario.</p>
-    </div>
-    <div class="card">
-      <div class="number">92.5%</div>
-      <h3>Upper scenario</h3>
-      <p>Maximum saving in the topology-optimization scenario range.</p>
-    </div>
-  </div>
-  <div class="card" style="margin-top:17px">
-    <h3>Interpretation</h3>
-    <p>The larger savings result from combining additive production with material-efficient redesign, not merely replacing CNC with AM.</p>
-  </div>
+<!-- 09 MATERIAL -->
+<section class="slide" data-title="Material Results">
+<div class="slide-inner">
+<div class="eyebrow">08 — Results / Material</div>
+<h2>Material use changes with design.</h2>
+<p class="lead">The modeled case compares a conventional CNC billet with dense AM and lightweight AM scenarios.</p>
+<div class="grid">
+<div class="card">
+<div class="metric">30.8%</div>
+<h3>CNC material removed</h3>
+<p>Calculated from 17.36 kg removed from a 56.30 kg purchased billet.</p>
+</div>
+<div class="card">
+<div class="metric">20.5%</div>
+<h3>Dense AM saving</h3>
+<p>Compared with the CNC purchased-billet baseline in the thesis model.</p>
+</div>
+<div class="card">
+<div class="metric">71.2%</div>
+<h3>25% infill scenario</h3>
+<p>Illustrative material-saving scenario, not an experimentally validated metal-AM result.</p>
+</div>
+<div class="card wide">
+<h3>Material per modeled insert</h3>
+<div class="chartbox">
+<svg viewBox="0 0 700 260" role="img" aria-label="Material mass comparison chart">
+<line x1="145" y1="25" x2="145" y2="225" class="chart-axis"/>
+<line x1="145" y1="225" x2="665" y2="225" class="chart-axis"/>
+<text x="12" y="58" class="chart-label">CNC billet</text>
+<rect x="145" y="35" width="480" height="38" rx="5" class="bar"/>
+<text x="638" y="59" class="chart-value">56.30 kg</text>
+<text x="12" y="116" class="chart-label">Dense AM</text>
+<rect x="145" y="93" width="382" height="38" rx="5" class="bar alt"/>
+<text x="540" y="117" class="chart-value">44.78 kg</text>
+<text x="12" y="174" class="chart-label">25% infill</text>
+<rect x="145" y="151" width="138" height="38" rx="5" class="bar amber"/>
+<text x="296" y="175" class="chart-value">16.22 kg</text>
+<text x="145" y="246" class="chart-label">0</text>
+<text x="385" y="246" class="chart-label">28 kg</text>
+<text x="625" y="246" class="chart-label">56 kg</text>
+</svg>
+<div class="chart-caption">Case-study model values. The bars compare modeled input mass, not measured production outcomes.</div>
+</div>
+</div>
+<div class="card">
+<h3>Open the calculations</h3>
+<button class="topic" onclick="openTopic('material')"><span><strong>Material model</strong><small>Mass balance and formulas</small></span><span class="arrow">↗</span></button>
+<button class="topic" style="margin-top:10px" onclick="openTopic('infill')"><span><strong>Infill and topology</strong><small>Scenario assumptions and sensitivity</small></span><span class="arrow">↗</span></button>
+</div>
+</div>
+<div class="note" style="margin-top:17px">Important: material saving does not automatically mean lower energy use, lower cost or a better lifecycle result.</div>
+<div class="slide-footer"><span>09 / 17</span><span>THE MATERIAL RESULT</span></div>
+</div>
 </section>
 
-<!-- 10 -->
-<section class="slide">
-  <div class="eyebrow">09 / Results</div>
-  <h2>Energy and material are not the same</h2>
-  <div class="columns">
-    <div>
-      <div class="card">
-        <h3>Dense AM process energy</h3>
-        <div class="number">+519–730%</div>
-        <p>Compared with the CNC finishing-pass reference.</p>
-      </div>
-      <div class="card" style="margin-top:14px">
-        <h3>Lightweighted AM</h3>
-        <div class="number">+147–232%</div>
-        <p>Higher process energy on the same reference.</p>
-      </div>
-    </div>
-    <div class="visual">
-      <div style="width:100%">
-        <h3>Energy parity condition</h3>
-        <div class="number">≈1.4%</div>
-        <p>Effective infill threshold under the stated 75 kWh/kg reference.</p>
-        <div class="statline"><span style="width:1.4%;min-width:3px"></span></div>
-        <p class="small">This is a calculated threshold, not a generally established industrial operating point.</p>
-      </div>
-    </div>
-  </div>
+<!-- 10 ENERGY -->
+<section class="slide" data-title="Energy Results">
+<div class="slide-inner">
+<div class="eyebrow">09 — Results / Energy</div>
+<h2>Material savings do not guarantee energy savings.</h2>
+<p class="lead">The energy comparison is sensitive to the process boundary and the CNC reference used. This is one of the most important qualifications in the thesis.</p>
+<div class="grid">
+<div class="card half">
+<h3 class="amber">Dense AM</h3>
+<div class="metric">+519–730%</div>
+<p>Process-energy increase against the finishing-pass CNC reference.</p>
+</div>
+<div class="card half">
+<h3 class="cyan">Lightweighted AM</h3>
+<div class="metric">+147–232%</div>
+<p>Still higher than the finishing-pass CNC reference in the modeled comparison.</p>
+</div>
+<div class="card full">
+<h3>Why the reference matters</h3>
+<div class="chartbox">
+<svg viewBox="0 0 700 250" role="img" aria-label="Specific energy comparison">
+<line x1="145" y1="25" x2="145" y2="220" class="chart-axis"/>
+<text x="10" y="56" class="chart-label">CNC reference</text>
+<rect x="145" y="32" width="155" height="35" rx="5" class="bar"/>
+<text x="312" y="55" class="chart-value">31.3 kWh/kg</text>
+<text x="10" y="111" class="chart-label">AM measured</text>
+<rect x="145" y="87" width="500" height="35" rx="5" class="bar alt"/>
+<text x="635" y="110" text-anchor="end" class="chart-value">100.7 kWh/kg</text>
+<text x="10" y="166" class="chart-label">AM industry range</text>
+<rect x="145" y="142" width="372" height="35" rx="5" class="bar amber"/>
+<text x="505" y="165" text-anchor="end" class="chart-value">50–100 kWh/kg</text>
+<text x="145" y="238" class="chart-label">Specific energy values on the thesis comparison basis</text>
+</svg>
+<div class="chart-caption">The 31.3 kWh/kg CNC value comes from a finishing-pass reference; 100.7 kWh/kg is converted from a measured AlSi10Mg LPBF production figure. These are not universal process constants.</div>
+</div>
+</div>
+<div class="card half">
+<h3>Energy assumptions</h3>
+<ul class="muted">
+<li>CNC: 31.3 kWh/kg reference calculation.</li>
+<li>AM: measured 100.7 kWh/kg converted from volumetric energy.</li>
+<li>Industry AM range: 50–100 kWh/kg.</li>
+<li>Machine, chiller and ancillary equipment boundaries matter.</li>
+</ul>
+<button class="topic" onclick="openTopic('energy')"><span><strong>Open complete energy analysis</strong><small>Boundaries, alternative references and formulas</small></span><span class="arrow">↗</span></button>
+</div>
+</div>
+<div class="note" style="margin-top:15px">The thesis also discusses an alternative published CNC inventory. It produces a different comparison and must be presented separately rather than blended into the finishing-pass result.</div>
+<div class="slide-footer"><span>10 / 17</span><span>THE ENERGY RESULT</span></div>
+</div>
 </section>
 
-<!-- 11 -->
-<section class="slide">
-  <div class="eyebrow">10 / Findings</div>
-  <h2>Conformal cooling changes the equation</h2>
-  <div class="grid three">
-    <div class="card">
-      <div class="number">−56%</div>
-      <h3>Cooling time</h3>
-      <p>Reduction in the verified industrial case.</p>
-    </div>
-    <div class="card">
-      <div class="number">−15%</div>
-      <h3>Cycle time</h3>
-      <p>Reduction in the same industrial case.</p>
-    </div>
-    <div class="card">
-      <div class="number">29 days</div>
-      <h3>Payback</h3>
-      <p>Reported payback period for the additional tooling investment.</p>
-    </div>
-  </div>
-  <p class="gold">The economic benefit can accumulate across repeated production cycles.</p>
+<!-- 11 COOLING -->
+<section class="slide" data-title="Conformal Cooling">
+<div class="slide-inner">
+<div class="eyebrow">10 — Industrial performance</div>
+<h2>Cooling is where AM can change the mold.</h2>
+<p class="lead">Conformal cooling channels follow the cavity geometry more closely than conventional straight-drilled channels.</p>
+<div class="grid">
+<div class="card half">
+<h3>Conventional cooling</h3>
+<div class="flow" style="flex-direction:column">
+<div class="flow-step"><b>Drilled straight channels</b><small>Limited by drill access and geometry</small></div>
+<div class="flow-arrow">↓</div>
+<div class="flow-step"><b>Uneven channel distance</b><small>Some cavity regions may cool less effectively</small></div>
+</div>
+</div>
+<div class="card half">
+<h3 class="cyan">Conformal cooling</h3>
+<div class="flow" style="flex-direction:column">
+<div class="flow-step"><b>Curved internal channels</b><small>Designed around the cavity shape</small></div>
+<div class="flow-arrow">↓</div>
+<div class="flow-step"><b>More controlled cooling</b><small>Potentially improved temperature distribution</small></div>
+</div>
+</div>
+<div class="card full">
+<h3>Industrial case reported in the thesis</h3>
+<div class="grid">
+<div class="card half">
+<div class="metric">−56%</div><h3>Cooling time</h3><p>Reported reduction in the industrial case.</p>
+</div>
+<div class="card half">
+<div class="metric">−15%</div><h3>Cycle time</h3><p>Reported reduction in overall production cycle.</p>
+</div>
+<div class="card half">
+<div class="metric">~29 days</div><h3>Payback</h3><p>Reported approximate payback period for the case.</p>
+</div>
+<div class="card half">
+<div class="metric">18Ni300</div><h3>Insert material</h3><p>Maraging steel used in the cited case.</p>
+</div>
+</div>
+<button class="topic" onclick="openTopic('cooling')"><span><strong>Open conformal cooling evidence</strong><small>Baselines, study context, simulation and industrial claims</small></span><span class="arrow">↗</span></button>
+</div>
+</div>
+<div class="note" style="margin-top:15px">A reduction in cooling time is not the same as the reduction in total cycle time. The case-specific figures must remain separate.</div>
+<div class="slide-footer"><span>11 / 17</span><span>THE PERFORMANCE RESULT</span></div>
+</div>
 </section>
 
-<!-- 12 -->
-<section class="slide">
-  <div class="eyebrow">11 / Discussion</div>
-  <h2>There is no universal winner</h2>
-  <table>
-    <tr><th>Decision criterion</th><th>More suitable route</th><th>Condition</th></tr>
-    <tr><td>Simple geometry</td><td>CNC</td><td>Conventional tooling requirements</td></tr>
-    <tr><td>Complex internal channels</td><td>AM</td><td>Redesign creates functional value</td></tr>
-    <tr><td>Precision finishing</td><td>CNC</td><td>Surface and tolerance requirements</td></tr>
-    <tr><td>Complex tooling</td><td>Hybrid</td><td>AM geometry plus CNC finishing</td></tr>
-    <tr><td>High production output</td><td>Potentially AM</td><td>Cooling savings repay tooling investment</td></tr>
-  </table>
-  <p class="gold">The optimal route depends on the application, not the technology label.</p>
+<!-- 12 DISCUSSION -->
+<section class="slide" data-title="Discussion">
+<div class="slide-inner">
+<div class="eyebrow">11 — Interpretation</div>
+<h2>The answer is not AM versus CNC.</h2>
+<p class="lead">The strongest strategy is to allocate each manufacturing feature to the process that can create it most effectively.</p>
+<div class="card full">
+<h3>Proposed hybrid feature-allocation strategy</h3>
+<div class="flow">
+<div class="flow-step"><b class="cyan">L-PBF</b><small>Conformal channels and complex internal lattices</small></div>
+<div class="flow-arrow">+</div>
+<div class="flow-step"><b class="amber">Conventional base</b><small>Bulk support regions and mold structure</small></div>
+<div class="flow-arrow">+</div>
+<div class="flow-step"><b class="green">CNC / EDM</b><small>Cavity, parting line, fits and precision surfaces</small></div>
+<div class="flow-arrow">+</div>
+<div class="flow-step"><b>DED / WAAM</b><small>Repair of worn or damaged zones</small></div>
+</div>
+</div>
+<div class="grid">
+<div class="card half">
+<h3>When CNC makes sense</h3>
+<ul class="muted">
+<li>Simple geometry.</li><li>High-volume conventional production.</li>
+<li>Accessible channels and features.</li><li>Existing reliable machining capacity.</li>
+</ul>
+</div>
+<div class="card half">
+<h3>When AM makes sense</h3>
+<ul class="muted">
+<li>Complex internal geometry.</li><li>Conformal cooling opportunity.</li>
+<li>Lightweight redesign is feasible.</li><li>Performance gain can justify the cost.</li>
+</ul>
+</div>
+</div>
+<button class="topic" onclick="openTopic('hybrid')"><span><strong>Explore the hybrid manufacturing strategy</strong><small>Detailed feature allocation and production sequence</small></span><span class="arrow">↗</span></button>
+<div class="slide-footer"><span>12 / 17</span><span>THE INTERPRETATION</span></div>
+</div>
 </section>
 
-<!-- 13 -->
-<section class="slide">
-  <div class="eyebrow">12 / Implications</div>
-  <h2>What does this mean for industry?</h2>
-  <div class="grid">
-    <div class="card">
-      <h3>Redesign first</h3>
-      <p>Do not simply reproduce a conventional mold geometry using AM.</p>
-    </div>
-    <div class="card">
-      <h3>Use hybrid production</h3>
-      <p>Print complex geometries and machine functional surfaces.</p>
-    </div>
-    <div class="card">
-      <h3>Calculate payback</h3>
-      <p>Assess tooling cost against production savings and expected output.</p>
-    </div>
-    <div class="card">
-      <h3>Measure sustainability</h3>
-      <p>Account for both material and process-energy requirements.</p>
-    </div>
-  </div>
+<!-- 13 LIMITATIONS -->
+<section class="slide" data-title="Limitations">
+<div class="slide-inner">
+<div class="eyebrow">12 — Critical evaluation</div>
+<h2>What can the research claim — and what can it not?</h2>
+<p class="lead">The credibility of the findings depends on being transparent about uncertainty, assumptions and evidence maturity.</p>
+<div class="grid">
+<div class="card half">
+<h3 class="green">What the study provides</h3>
+<ul class="muted">
+<li>Structured synthesis of recent research.</li>
+<li>Transparent case-study calculations.</li>
+<li>Explicit process and energy boundaries.</li>
+<li>Conditional manufacturing recommendations.</li>
+</ul>
+</div>
+<div class="card half">
+<h3 class="red">What the study does not provide</h3>
+<ul class="muted">
+<li>No new experimental build by the author.</li>
+<li>No universal AM-versus-CNC energy value.</li>
+<li>No verified monetary price for every route.</li>
+<li>No full cradle-to-grave lifecycle assessment.</li>
+</ul>
+</div>
+<div class="card full">
+<h3>Key modeling limitations</h3>
+<table>
+<tr><th>Limitation</th><th>Implication</th></tr>
+<tr><td>Single representative geometry</td><td>Results are case-specific.</td></tr>
+<tr><td>Uniform 25% infill scenario</td><td>Not a validated metal design.</td></tr>
+<tr><td>Topology reduction applied as a scenario</td><td>Reported savings are bounds, not simulation results.</td></tr>
+<tr><td>AM energy based partly on AlSi10Mg</td><td>Tool-steel builds may differ.</td></tr>
+<tr><td>Finishing-pass CNC reference</td><td>Alternative CNC inventories can change the result.</td></tr>
+<tr><td>Heuristic sustainability index</td><td>Judgment-based scores, not a measured lifecycle metric.</td></tr>
+</table>
+</div>
+</div>
+<button class="topic" onclick="openTopic('limitations')"><span><strong>Open full limitations and critical discussion</strong><small>Assumptions, bias and what future validation requires</small></span><span class="arrow">↗</span></button>
+<div class="slide-footer"><span>13 / 17</span><span>THE LIMITATIONS</span></div>
+</div>
 </section>
 
-<!-- 14 -->
-<section class="slide">
-  <div class="eyebrow">13 / Limitations and future directions</div>
-  <h2>What remains unresolved?</h2>
-  <div class="columns">
-    <div class="card">
-      <h3>Limitations</h3>
-      <ul>
-        <li>Limited comparable 2025–2026 evidence.</li>
-        <li>Missing current market prices for some inputs.</li>
-        <li>Different assumptions across studies.</li>
-        <li>Energy conclusions depend on the CNC reference.</li>
-        <li>Topology scenarios are not experimental simulations.</li>
-      </ul>
-    </div>
-    <div class="card">
-      <h3>Future research</h3>
-      <ul>
-        <li>Experimental AM versus CNC comparisons.</li>
-        <li>Full life-cycle assessment.</li>
-        <li>Validated topology-optimization studies.</li>
-        <li>Long-term tooling performance.</li>
-        <li>Updated industrial cost and energy data.</li>
-      </ul>
-    </div>
-  </div>
+<!-- 14 CONTRIBUTION -->
+<section class="slide" data-title="Research Contribution">
+<div class="slide-inner">
+<div class="eyebrow">13 — Original contribution</div>
+<h2>What does this thesis add?</h2>
+<p class="lead">The contribution is an analytical synthesis and a transparent decision framework — not a claim of new experimental results.</p>
+<div class="grid">
+<div class="card">
+<div class="metric">01</div>
+<h3>Analytical contribution</h3>
+<p>Decision thresholds for material, energy, lead-time and economic comparisons.</p>
+</div>
+<div class="card">
+<div class="metric">02</div>
+<h3>Interpretive contribution</h3>
+<p>Distinguishes the number of tools or inserts from the number of molded parts produced per insert.</p>
+</div>
+<div class="card">
+<div class="metric">03</div>
+<h3>Methodological contribution</h3>
+<p>Transparent evidence classification, normalized calculations and explicit limitations.</p>
+</div>
+<div class="card full">
+<h3>Decision thresholds developed in the thesis</h3>
+<div class="grid">
+<div class="card half">
+<div class="metric">~1.4%</div>
+<p>Effective infill threshold for energy parity on the finishing-pass CNC reference.</p>
+</div>
+<div class="card half">
+<div class="metric">1.26–13.4</div>
+<p>Modeled powder-to-bar price-ratio threshold range, depending on design assumptions.</p>
+</div>
+<div class="card half">
+<div class="metric">29.4%</div>
+<p>Lead-time reduction required against the reprinting comparison to reach parity.</p>
+</div>
+<div class="card half">
+<div class="metric">T = ΔC / Δc·q</div>
+<p>Payback relation for additional investment and per-part savings.</p>
+</div>
+</div>
+<button class="topic" onclick="openTopic('contribution')"><span><strong>Open research contribution and decision thresholds</strong><small>Definitions, equations and conditions</small></span><span class="arrow">↗</span></button>
+</div>
+</div>
+<div class="slide-footer"><span>14 / 17</span><span>THE CONTRIBUTION</span></div>
+</div>
 </section>
 
-<!-- 15 -->
-<section class="slide">
-  <div class="eyebrow">14 / Contribution</div>
-  <h2>A conditional decision framework</h2>
-  <div class="visual">
-    <div class="nested">
-      <h3>AM is worth considering when...</h3>
-      <div class="nested">
-        <p>Material-efficient redesign creates substantial mass reduction.</p>
-      </div>
-      <div class="nested">
-        <p>Complex cooling channels improve molding performance.</p>
-      </div>
-      <div class="nested">
-        <p>Production savings justify additional tooling costs.</p>
-      </div>
-      <div class="nested">
-        <p>CNC finishing can deliver the required precision.</p>
-      </div>
-    </div>
-  </div>
-  <p class="gold">The contribution is a structured way to evaluate AM, CNC and hybrid routes across several performance criteria.</p>
+<!-- 15 CONCLUSION -->
+<section class="slide" data-title="Conclusion">
+<div class="slide-inner">
+<div class="eyebrow">14 — Conclusion</div>
+<h2>AM is a design opportunity, not a universal replacement.</h2>
+<p class="lead">The research supports a selective, evidence-based use of additive manufacturing in mold production.</p>
+<div class="grid">
+<div class="card full">
+<h3>The central conclusion</h3>
+<p class="lead">Metal additive manufacturing is most compelling when its design freedom creates a functional advantage — particularly conformal cooling, complex internal geometry or localized lightweighting — and when the printed volume and finishing strategy are carefully controlled.</p>
+</div>
+<div class="card half">
+<h3 class="cyan">CNC remains important</h3>
+<p>For conventional geometry, established production and precision finishing, CNC continues to be a strong manufacturing route.</p>
+</div>
+<div class="card half">
+<h3 class="amber">Hybrid is promising</h3>
+<p>AM can create the complex features while conventional processes deliver precision, surface quality and robust support structures.</p>
+</div>
+<div class="card full">
+<h3>Final decision logic</h3>
+<div class="flow">
+<div class="flow-step"><b>Is geometry conventional?</b><small>Consider CNC</small></div>
+<div class="flow-arrow">→</div>
+<div class="flow-step"><b>Is complex geometry valuable?</b><small>Evaluate AM redesign</small></div>
+<div class="flow-arrow">→</div>
+<div class="flow-step"><b>Can AM be justified?</b><small>Check energy, cost and performance</small></div>
+<div class="flow-arrow">→</div>
+<div class="flow-step"><b>Can both be combined?</b><small>Consider hybrid production</small></div>
+</div>
+</div>
+</div>
+<div class="slide-footer"><span>15 / 17</span><span>THE CONCLUSION</span></div>
+</div>
 </section>
 
-<!-- 16 -->
-<section class="slide">
-  <div class="eyebrow">15 / Conclusion</div>
-  <h2>The next step is <span class="accent">intelligent integration.</span></h2>
-  <p>AM can improve mold production through design freedom, lightweighting and conformal cooling. However, its advantages are conditional.</p>
-  <div class="grid three">
-    <div class="card">
-      <h3>Material</h3>
-      <p>Significant savings are possible through redesign.</p>
-    </div>
-    <div class="card">
-      <h3>Energy</h3>
-      <p>Lower material use does not guarantee lower energy.</p>
-    </div>
-    <div class="card">
-      <h3>Economics</h3>
-      <p>Production volume and cooling performance influence payback.</p>
-    </div>
-  </div>
-  <h3 class="gold" style="margin-top:30px">AM is not a universal replacement for CNC. Hybrid manufacturing offers the strongest practical direction.</h3>
+<!-- 16 REFERENCES -->
+<section class="slide" data-title="References">
+<div class="slide-inner">
+<div class="eyebrow">15 — Literature</div>
+<h2>Research evidence and references.</h2>
+<p class="lead">The presentation draws on the studies and technical sources reviewed in the thesis. The full bibliographic entries should be taken from the thesis reference list.</p>
+<div class="table-wrap">
+<table>
+<tr><th>Source</th><th>Role in the research</th></tr>
+<tr><td>Matos et al. (2026)</td><td>Material case-study comparison and AM mass model.</td></tr>
+<tr><td>Chan et al. (2025)</td><td>Industrial conformal-cooling and economic case evidence.</td></tr>
+<tr><td>Mohammadkamal et al. (2026)</td><td>Manufacturing comparison, lead time and process strategy.</td></tr>
+<tr><td>Segovia-Guerrero et al. (2025)</td><td>Hybrid manufacturing and CNC energy reference.</td></tr>
+<tr><td>Baifus et al. (2026)</td><td>Cooling-channel limitations, cost and simulation accuracy.</td></tr>
+<tr><td>Rábalo et al. (2025)</td><td>Hybrid manufacturing and feature-allocation context.</td></tr>
+<tr><td>Cozzolino et al. (2025)</td><td>Metered industrial LPBF energy data.</td></tr>
+<tr><td>Gaspar-Cunha et al. (2025)</td><td>Conformal cooling and optimization context.</td></tr>
+<tr><td>Redeker et al. (2025)</td><td>Topology optimization and lightweighting.</td></tr>
+<tr><td>Das et al. (2026)</td><td>Repair and deposition-based tooling strategies.</td></tr>
+</table>
+</div>
+<div class="note" style="margin-top:18px">Do not treat this summary table as a replacement for the complete bibliography. Full titles, publication details, page numbers and DOI information should be copied from the original thesis references.</div>
+<div class="slide-footer"><span>16 / 17</span><span>THE SOURCES</span></div>
+</div>
 </section>
 
-<!-- 17 -->
-<section class="slide">
-  <div class="eyebrow">16 / References and appendix</div>
-  <h2>Research sources & supporting evidence</h2>
-  <div class="card">
-    <h3>Key sources cited in the thesis</h3>
-    <ul>
-      <li>Matos et al. (2026) — case-study material data.</li>
-      <li>Chan et al. (2025) — industrial conformal cooling case.</li>
-      <li>Mohammadkamal et al. (2026) — AM lead-time and hybrid manufacturing evidence.</li>
-      <li>Segovia-Guerrero et al. (2025) — hybrid manufacturing cost evidence.</li>
-      <li>Baifus et al. (2026) — thermal and cycle-time study.</li>
-      <li>Rábalo et al. (2025) — hybrid additive and subtractive manufacturing review.</li>
-    </ul>
-    <p class="small">Full bibliographic details should be copied from the thesis reference list.</p>
-  </div>
-  <div class="grid">
-    <div class="card">
-      <h3>Appendix A</h3>
-      <p>Case-study calculations, assumptions, energy comparisons and break-even conditions.</p>
-    </div>
-    <div class="card">
-      <h3>Discussion</h3>
-      <p>Questions and answers.</p>
-    </div>
-  </div>
-  <h2 class="accent" style="margin-top:25px">Thank you.</h2>
-  <p>Questions & Discussion</p>
+<!-- 17 APPENDIX -->
+<section class="slide" data-title="Appendix">
+<div class="slide-inner">
+<div class="eyebrow">16 — Technical appendix</div>
+<h2>The details behind the presentation.</h2>
+<p class="lead">Use this section when an examiner asks for the equation, the source context or the assumptions behind a result.</p>
+<div class="topic-grid">
+<button class="topic" onclick="openTopic('cnc')"><span><strong>CNC machining</strong><small>Definitions and calculations</small></span><span class="arrow">↗</span></button>
+<button class="topic" onclick="openTopic('am')"><span><strong>Metal AM</strong><small>Processes and build assumptions</small></span><span class="arrow">↗</span></button>
+<button class="topic" onclick="openTopic('material')"><span><strong>Material calculation</strong><small>Mass balance and saving</small></span><span class="arrow">↗</span></button>
+<button class="topic" onclick="openTopic('infill')"><span><strong>Infill and topology</strong><small>Scenario calculations</small></span><span class="arrow">↗</span></button>
+<button class="topic" onclick="openTopic('energy')"><span><strong>Energy calculation</strong><small>Specific energy and boundaries</small></span><span class="arrow">↗</span></button>
+<button class="topic" onclick="openTopic('cooling')"><span><strong>Conformal cooling</strong><small>Industrial case and metrics</small></span><span class="arrow">↗</span></button>
+<button class="topic" onclick="openTopic('economics')"><span><strong>Economics</strong><small>Payback and price thresholds</small></span><span class="arrow">↗</span></button>
+<button class="topic" onclick="openTopic('evidence')"><span><strong>Evidence quality</strong><small>Evidence categories and maturity</small></span><span class="arrow">↗</span></button>
+<button class="topic" onclick="openTopic('limitations')"><span><strong>Limitations</strong><small>Assumptions and future work</small></span><span class="arrow">↗</span></button>
+</div>
+<div class="rule"></div>
+<h3>Presentation controls</h3>
+<p class="muted">Use <kbd>←</kbd> and <kbd>→</kbd> to navigate. Press <kbd>Esc</kbd> to close a technical panel. Press <kbd>F</kbd> for fullscreen. Select INDEX to jump directly to a slide.</p>
+<div class="slide-footer"><span>17 / 17</span><span>END OF MAIN PRESENTATION</span></div>
+</div>
 </section>
-
-<div class="progress" id="progress"></div>
 </main>
 
-<footer>
-  <div id="toast">← → Navigate · F Fullscreen · Esc Exit</div>
-  <div class="controls">
-    <button class="btn" onclick="previous()">←</button>
-    <button class="btn" onclick="next()">→</button>
-    <button class="btn" onclick="fullscreen()">⛶</button>
-  </div>
-</footer>
+<!-- TOPIC DETAIL OVERLAY -->
+<div class="overlay" id="overlay" onclick="outsideClose(event)">
+<div class="detail" role="dialog" aria-modal="true" aria-labelledby="detailTitle">
+<div class="detail-head">
+<div>
+<div class="eyebrow" id="detailEyebrow">Technical deep dive</div>
+<h2 id="detailTitle">Topic</h2>
+</div>
+<button class="close" onclick="closeTopic()" aria-label="Close">×</button>
+</div>
+<div class="detail-body" id="detailBody"></div>
+<div class="detail-actions">
+<button class="smallbtn" onclick="closeTopic()">← Return to presentation</button>
+<button class="smallbtn" onclick="copyTopic()">Copy topic notes</button>
+</div>
+</div>
 </div>
 
-<div class="nav" id="navigation">
-  <button class="btn close" onclick="toggleNav()">✕ Close</button>
-  <div class="eyebrow">Presentation overview</div>
-  <h2>Explore the presentation</h2>
-  <div class="navgrid" id="navgrid"></div>
+<!-- INDEX DRAWER -->
+<div class="drawer" id="drawer">
+<div class="drawer-inner">
+<div class="eyebrow">Navigation / layers</div>
+<h2>Presentation index</h2>
+<input class="search" id="search" placeholder="Search slides and technical topics..." oninput="filterIndex()">
+<div class="drawer-grid" id="drawerGrid"></div>
+</div>
+</div>
+
+<div class="bottom-nav">
+<button class="navbtn" onclick="changeSlide(-1)" aria-label="Previous slide">←</button>
+<span class="counter" id="counter">01 / 17</span>
+<button class="navbtn" onclick="changeSlide(1)" aria-label="Next slide">→</button>
 </div>
 
 <script>
 const slides=[...document.querySelectorAll('.slide')];
 let current=0;
-let touchStart=0;
+let currentTopic='';
+let examMode=false;
+let touchStartX=0;
+let lastTopicText='';
 
-const titles=[
-"Title","Background","Problem statement",
-"Research questions","Significance","Theoretical foundation",
-"Conceptual framework","Methodology","Material results",
-"Energy results","Conformal cooling","Discussion",
-"Industry implications","Limitations","Contribution",
-"Conclusion","References & appendix"
-];
+const topics={
+cnc:{
+title:'CNC Machining',
+eyebrow:'Technical layer / Subtractive manufacturing',
+html:`
+<p><strong>Definition:</strong> CNC machining is a computer-controlled subtractive process. Cutting tools remove material from a workpiece to create the required geometry and dimensional features.</p>
+<h3>How the process works</h3>
+<div class="flow">
+<div class="flow-step"><b>CAD / CAM</b><small>Part geometry and toolpaths</small></div>
+<div class="flow-arrow">→</div>
+<div class="flow-step"><b>Billet setup</b><small>Workholding and tool selection</small></div>
+<div class="flow-arrow">→</div>
+<div class="flow-step"><b>Machining</b><small>Milling, drilling and cutting</small></div>
+<div class="flow-arrow">→</div>
+<div class="flow-step"><b>Finishing</b><small>Precision and surface quality</small></div>
+</div>
+<h3>Case-study material calculation</h3>
+<table>
+<tr><th>Quantity</th><th>Value</th></tr>
+<tr><td>Purchased billet mass</td><td>56.30 kg</td></tr>
+<tr><td>Finished retained mass</td><td>38.94 kg</td></tr>
+<tr><td>Material removed</td><td>17.36 kg</td></tr>
+<tr><td>Removed fraction</td><td>30.8%</td></tr>
+</table>
+<div class="formula">Removed mass = 56.30 − 38.94 = 17.36 kg<br>Removed fraction = 17.36 / 56.30 × 100 = 30.8%</div>
+<h3>Advantages</h3>
+<ul><li>Established process capability and dimensional accuracy.</li><li>Suitable for many conventional mold geometries.</li><li>Can finish critical surfaces after additive manufacturing.</li></ul>
+<h3>Limitations</h3>
+<ul><li>Internal channels are limited by tool access.</li><li>Material is removed even where it is not required in the final component.</li><li>Chip handling, coolant contamination and recovery can affect the overall process.</li></ul>
+<div class="note">The 30.8% figure is the material removed in this specific thesis case. It is not a universal CNC scrap rate.</div>
+<h3>Why CNC remains relevant</h3>
+<p>CNC is not displaced by AM. It is particularly important for precision finishing, conventional geometries and the final machining of hybrid-built mold inserts.</p>
+`
+},
+am:{
+title:'Metal Additive Manufacturing',
+eyebrow:'Technical layer / Additive manufacturing',
+html:`
+<p><strong>Definition:</strong> Metal additive manufacturing creates a component by adding material in successive layers rather than removing material from a solid billet.</p>
+<h3>Processes discussed</h3>
+<table>
+<tr><th>Process</th><th>Principle</th><th>Typical role</th></tr>
+<tr><td>LPBF / PBF-LB</td><td>Laser selectively fuses metal powder</td><td>Complex, detailed metal components</td></tr>
+<tr><td>DED</td><td>Material is deposited into a melt pool</td><td>Large features and repair</td></tr>
+<tr><td>WAAM</td><td>Wire is deposited using an electric arc</td><td>Large-scale deposition and repair</td></tr>
+</table>
+<h3>Typical LPBF workflow</h3>
+<div class="flow">
+<div class="flow-step"><b>Prepare</b><small>Powder, machine and build file</small></div>
+<div class="flow-arrow">→</div>
+<div class="flow-step"><b>Build</b><small>Layer-by-layer fusion</small></div>
+<div class="flow-arrow">→</div>
+<div class="flow-step"><b>Remove</b><small>Powder and supports</small></div>
+<div class="flow-arrow">→</div>
+<div class="flow-step"><b>Finish</b><small>Heat treatment and machining</small></div>
+</div>
+<h3>Why it is relevant to mold production</h3>
+<ul><li>Enables internal cooling channels that cannot be drilled conventionally.</li><li>Supports lattice structures and lightweight internal geometries.</li><li>Allows selected functional regions to be built directly into a mold insert.</li></ul>
+<h3>Challenges</h3>
+<ul><li>High machine and process energy requirements.</li><li>Support structures and powder removal.</li><li>Surface roughness and dimensional accuracy may require machining.</li><li>Build orientation, defects, residual stress and material properties require control.</li></ul>
+<div class="note">The thesis uses energy data from AlSi10Mg LPBF as a measured reference. It does not establish that every tool-steel AM build has the same specific energy.</div>
+`
+},
+hybrid:{
+title:'Hybrid Manufacturing',
+eyebrow:'Technical layer / Combined process strategy',
+html:`
+<p><strong>Definition:</strong> Hybrid mold production combines additive manufacturing with conventional manufacturing, allocating each feature to the process best suited to produce it.</p>
+<h3>Proposed feature allocation</h3>
+<table>
+<tr><th>Mold feature</th><th>Suggested process</th><th>Reason</th></tr>
+<tr><td>Conformal cooling channels</td><td>LPBF</td><td>Complex internal geometry</td></tr>
+<tr><td>Internal lattice / optimized core</td><td>LPBF</td><td>Potential material reduction</td></tr>
+<tr><td>Bulk mold base</td><td>Conventional preform</td><td>Avoid unnecessary printed volume</td></tr>
+<tr><td>Cavity surface and parting line</td><td>CNC / EDM</td><td>Precision and surface quality</td></tr>
+<tr><td>Worn zones</td><td>DED / WAAM then machining</td><td>Localized repair</td></tr>
+</table>
+<h3>Suggested workflow</h3>
+<div class="flow">
+<div class="flow-step"><b>Conventional preform</b><small>Base structure</small></div>
+<div class="flow-arrow">→</div>
+<div class="flow-step"><b>AM functional region</b><small>Channels and optimized geometry</small></div>
+<div class="flow-arrow">→</div>
+<div class="flow-step"><b>Heat treatment</b><small>Stress relief as required</small></div>
+<div class="flow-arrow">→</div>
+<div class="flow-step"><b>CNC / EDM finish</b><small>Functional surfaces and fits</small></div>
+<div class="flow-arrow">→</div>
+<div class="flow-step"><b>Inspection</b><small>Qualification and validation</small></div>
+</div>
+<h3>Why this strategy matters</h3>
+<p>Printing only the regions that need complex geometry limits printed volume. Conventional machining is retained where it provides better precision, cost or process reliability.</p>
+<div class="note">The feature-allocation rule is a proposal developed in the thesis from the reviewed evidence. It is not a published manufacturing standard.</div>
+`
+},
+material:{
+title:'Material Calculation',
+eyebrow:'Technical layer / Quantitative case study',
+html:`
+<p>The material model compares the purchased CNC billet with the modeled additive manufacturing scenarios.</p>
+<h3>Case-study mass balance</h3>
+<table>
+<tr><th>Parameter</th><th>Mass</th></tr>
+<tr><td>CNC billet</td><td>56.30 kg</td></tr>
+<tr><td>Finished part</td><td>38.94 kg</td></tr>
+<tr><td>CNC material removed</td><td>17.36 kg</td></tr>
+<tr><td>Dense AM scenario</td><td>44.78 kg</td></tr>
+<tr><td>25% infill AM scenario</td><td>16.22 kg</td></tr>
+</table>
+<h3>Calculations</h3>
+<div class="formula">CNC removed fraction = (56.30 − 38.94) / 56.30 × 100<br>= 30.8%</div>
+<div class="formula">Dense AM saving = (56.30 − 44.78) / 56.30 × 100<br>= 20.5%</div>
+<div class="formula">25% infill saving = (56.30 − 16.22) / 56.30 × 100<br>= 71.2%</div>
+<h3>Interpretation</h3>
+<p>The dense AM scenario saves material relative to the purchased billet. The lightweight scenario saves considerably more because the modeled internal volume is reduced.</p>
+<div class="note">These values are author calculations in a representative case model. The 25% infill scenario is not a measured production result. It relies on assumptions about geometry, support allowance and the feasibility of lightweighting.</div>
+`
+},
+infill:{
+title:'Infill and Topology Optimization',
+eyebrow:'Technical layer / Lightweight design',
+html:`
+<p>Infill and topology optimization reduce the amount of material inside selected regions while attempting to preserve the required structural function.</p>
+<h3>Infill model</h3>
+<p>The thesis uses a shell-plus-interior model. A lower infill fraction reduces the modeled interior mass, while a support allowance is added to the build estimate.</p>
+<div class="formula">mAM = (mshell + φ × minterior) × (1 + s)</div>
+<p><strong>φ</strong> = infill fraction. <strong>s</strong> = support allowance as a fraction of part mass.</p>
+<h3>Scenario results</h3>
+<table>
+<tr><th>Scenario</th><th>Material saving</th><th>Interpretation</th></tr>
+<tr><td>Dense AM</td><td>20.5%</td><td>Fully dense modeled build</td></tr>
+<tr><td>25% infill</td><td>71.2%</td><td>Illustrative lightweight case</td></tr>
+<tr><td>Topology scenario</td><td>76.9–92.5%</td><td>Scenario bounds, not measured results</td></tr>
+</table>
+<h3>Why the result needs caution</h3>
+<ul><li>Metal powder removal from internal lattices can constrain geometry.</li><li>Structural loads and fatigue requirements can limit lightweighting.</li><li>Uniform infill may not represent a realistic zoned design.</li><li>The topology savings are model bounds, not simulation or experimental validation of the insert.</li></ul>
+<div class="note">The 1.4% effective infill energy threshold is a separate energy-parity calculation against the thesis finishing-pass CNC reference. It is not a recommended structural infill for a functional mold.</div>
+`
+},
+energy:{
+title:'Energy Comparison',
+eyebrow:'Technical layer / Process energy',
+html:`
+<p>The energy analysis compares specific process-energy inputs and makes the reference boundary explicit.</p>
+<h3>Specific-energy references</h3>
+<table>
+<tr><th>Process reference</th><th>Specific energy</th><th>Evidence context</th></tr>
+<tr><td>CNC finishing-pass reference</td><td>31.3 kWh/kg</td><td>Author calculation from 25.5 kWh and 0.815 kg removed</td></tr>
+<tr><td>LPBF measured reference</td><td>100.7 kWh/kg</td><td>Converted from 0.27 kWh/cm³ at 2.68 g/cm³</td></tr>
+<tr><td>Industry AM range</td><td>50–100 kWh/kg</td><td>Published industry range; midpoint 75 used as a central value</td></tr>
+</table>
+<h3>Conversion</h3>
+<div class="formula">CNC = 25.5 kWh / 0.815 kg = 31.3 kWh/kg</div>
+<div class="formula">AM = 0.27 kWh/cm³ ÷ 2.68 g/cm³ × 1,000<br>= 100.7 kWh/kg</div>
+<h3>Case comparison</h3>
+<ul><li>Dense AM requires 519–730% more process energy than the finishing-pass CNC reference.</li><li>Lightweighted AM requires 147–232% more on that same reference.</li><li>An alternative published CNC inventory changes the comparison substantially: the thesis reports a range from approximately 20% below to 8% above CNC for the dense AM case.</li></ul>
+<h3>Energy parity</h3>
+<p>The thesis estimates that effective infill would need to be approximately 1.4% or less to reach energy parity on the finishing-pass reference.</p>
+<div class="note">This is a partial process-level inventory, not a full lifecycle assessment. It does not include every upstream material, use-phase, repair and end-of-life impact.</div>
+`
+},
+cooling:{
+title:'Conformal Cooling',
+eyebrow:'Technical layer / Mold thermal performance',
+html:`
+<p><strong>Definition:</strong> Conformal cooling channels follow the shape of the mold cavity more closely than conventional straight-drilled channels.</p>
+<h3>Why it matters</h3>
+<p>Cooling can dominate the injection-molding cycle. Bringing coolant closer to the cavity can improve heat extraction and temperature uniformity, potentially reducing cycle time and defects.</p>
+<h3>Industrial case figures reported in the thesis</h3>
+<table>
+<tr><th>Metric</th><th>Reported change</th><th>Meaning</th></tr>
+<tr><td>Cooling time</td><td>−56%</td><td>Reduction in the cooling phase</td></tr>
+<tr><td>Total cycle time</td><td>−15%</td><td>Reduction in overall molding cycle</td></tr>
+<tr><td>Payback</td><td>About 29 days</td><td>Case-specific commercial calculation</td></tr>
+</table>
+<h3>Do not confuse cooling time with cycle time</h3>
+<p>A separate vendor case discussed in the thesis reports cooling-phase reduction and a cycle change from 43.6 seconds to 31.6 seconds. That cycle reduction recalculates to approximately 27.5%, not the same value as the cooling-phase reduction.</p>
+<div class="formula">Cycle reduction = (43.6 − 31.6) / 43.6 × 100<br>= 27.5% ≈ 28%</div>
+<h3>Limitations</h3>
+<ul><li>Simulation-only performance should be distinguished from measured trials.</li><li>Channel diameter, flow rate and pressure drop can constrain the design.</li><li>Manufacturing cost and powder removal can offset performance gains.</li><li>Results from one mold, resin and production setting cannot be generalized to all molds.</li></ul>
+<div class="note">The 56%, 15% and approximately 29-day figures are case-specific reported results. They are not universal performance guarantees.</div>
+`
+},
+economics:{
+title:'Economic Viability',
+eyebrow:'Technical layer / Cost and payback',
+html:`
+<p>The thesis treats economic viability as a set of thresholds rather than inventing a universal machine or material price.</p>
+<h3>Payback relation</h3>
+<div class="formula">T = ΔC / (Δc × q)</div>
+<ul><li><strong>T</strong> = payback time.</li><li><strong>ΔC</strong> = additional investment or tooling cost.</li><li><strong>Δc</strong> = saving per molded part.</li><li><strong>q</strong> = production rate over the same time basis.</li></ul>
+<h3>Powder-to-bar price ratio</h3>
+<p>The thesis derives a material-cost parity threshold that depends on the modeled design. The reported powder-to-bar price ratio range is approximately 1.26 to 13.4.</p>
+<h3>Economic factors to include</h3>
+<ul><li>Powder or wire feedstock cost.</li><li>Machine depreciation and utilization.</li><li>Build time and nesting efficiency.</li><li>Support removal and heat treatment.</li><li>Machining, EDM and inspection.</li><li>Tool life, repair and production savings.</li></ul>
+<div class="note">The thesis does not provide a universal monetary cost comparison. The thresholds depend on design, process route, supplier price and utilization.</div>
+`
+},
+method:{
+title:'Research Methodology',
+eyebrow:'Technical layer / Research design',
+html:`
+<p>The study is a literature-based synthesis supported by a representative case-study model. The author does not report new physical experiments or original simulations.</p>
+<h3>Methodological steps</h3>
+<ol>
+<li>Review recent research and industrial cases.</li>
+<li>Extract quantitative results with units and conditions.</li>
+<li>Record material, process, machine, geometry and baseline.</li>
+<li>Classify evidence type and maturity.</li>
+<li>Normalize units and calculate derived values.</li>
+<li>Cross-check results against independent evidence.</li>
+<li>Interpret the findings within their stated boundaries.</li>
+</ol>
+<h3>Calculation rules</h3>
+<div class="formula">Percentage saving = (Xbaseline − Xnew) / Xbaseline × 100</div>
+<div class="formula">Percentage change = (Xnew − Xbaseline) / Xbaseline × 100</div>
+<h3>Key principle</h3>
+<p>Different parts, alloys, processes and boundaries are not pooled into one average. A reported value remains attached to its original context.</p>
+`
+},
+framework:{
+title:'Conceptual Framework',
+eyebrow:'Technical layer / Variable relationships',
+html:`
+<p>The framework links design and process choices to manufacturing inputs and final outcomes.</p>
+<div class="flow">
+<div class="flow-step"><b>Design</b><small>Geometry, channels, infill and topology</small></div>
+<div class="flow-arrow">→</div>
+<div class="flow-step"><b>Process</b><small>CNC, AM or hybrid</small></div>
+<div class="flow-arrow">→</div>
+<div class="flow-step"><b>Inputs</b><small>Material, energy, time and cost</small></div>
+<div class="flow-arrow">→</div>
+<div class="flow-step"><b>Outcomes</b><small>Performance, efficiency and viability</small></div>
+</div>
+<h3>Important relationships</h3>
+<ul><li>Increasing printed volume generally increases build time and process energy.</li><li>Reducing internal mass can improve material efficiency, but may be constrained by structural performance.</li><li>Conformal cooling may reduce molding cycle time, improving the value of the insert in high-output applications.</li><li>Hybrid manufacturing can retain precision machining while limiting printed volume.</li></ul>
+`
+},
+evidence:{
+title:'Evidence Classification',
+eyebrow:'Technical layer / Research reliability',
+html:`
+<p>The thesis records the type of evidence and the maturity of the setting for each important result.</p>
+<table>
+<tr><th>Evidence label</th><th>Meaning</th></tr>
+<tr><td>Measured</td><td>Physical trial, inspection or metered production result.</td></tr>
+<tr><td>Validated simulation</td><td>Simulation combined with or checked against measurement.</td></tr>
+<tr><td>Simulation</td><td>Numerical result without experimental check.</td></tr>
+<tr><td>Review-reported</td><td>Value taken from a review rather than a primary study.</td></tr>
+<tr><td>Vendor / press claim</td><td>Commercial or trade-media statement.</td></tr>
+<tr><td>Author calculation</td><td>Derived in the thesis from cited inputs.</td></tr>
+</table>
+<h3>Setting maturity</h3>
+<ul><li><strong>Laboratory:</strong> test specimens or builds on a single machine.</li><li><strong>Prototype / demonstrator:</strong> prototype tool or demonstration build.</li><li><strong>Industrial:</strong> production equipment, delivered tools or series use.</li></ul>
+<div class="note">A measured industrial result can support a stronger conclusion than an unvalidated simulation or a vendor claim. Evidence labels should remain visible whenever a result is presented.</div>
+`
+},
+limitations:{
+title:'Limitations and Future Work',
+eyebrow:'Technical layer / Critical reflection',
+html:`
+<h3>Limitations of the research</h3>
+<ul>
+<li>The study is literature-based and includes no new physical measurement by the author.</li>
+<li>The quantitative model uses one representative geometry.</li>
+<li>The 25% infill case is a scenario and may not be structurally feasible in every metal insert.</li>
+<li>Topology savings are scenario bounds rather than validated simulation results.</li>
+<li>AM energy evidence includes AlSi10Mg and industry ranges; tool-steel builds can differ.</li>
+<li>The CNC energy comparison depends on the selected reference boundary.</li>
+<li>Price thresholds are conditional because verified market prices are not fixed.</li>
+<li>The sustainability index is a heuristic based on author-assigned scores.</li>
+</ul>
+<h3>Future research</h3>
+<ul>
+<li>Build and test the same mold insert using CNC, AM and hybrid routes.</li>
+<li>Meter the complete AM cell, including chiller and auxiliary equipment.</li>
+<li>Validate conformal cooling using molding trials and measured temperature data.</li>
+<li>Compare realistic zoned lattice designs under structural and fatigue loads.</li>
+<li>Complete a lifecycle assessment with a functional unit based on qualified mold service.</li>
+<li>Collect current supplier prices, utilization data and production rates.</li>
+</ul>
+<div class="note">The thesis describes a partial process-level inventory, not a full lifecycle assessment under ISO 14040/14044.</div>
+`
+},
+contribution:{
+title:'Research Contribution',
+eyebrow:'Technical layer / What the thesis adds',
+html:`
+<h3>Three contributions</h3>
+<p><strong>Analytical:</strong> develops decision thresholds for material, energy, lead time and economics.</p>
+<p><strong>Interpretive:</strong> distinguishes tool or insert volume from the number of parts produced per insert. This helps explain why AM toolmaking can be low-volume while conformal cooling is attractive in high-output production.</p>
+<p><strong>Methodological:</strong> classifies evidence, records boundaries, recalculates derived values and makes limitations explicit.</p>
+<h3>Decision thresholds</h3>
+<table>
+<tr><th>Threshold</th><th>Meaning</th></tr>
+<tr><td>~1.4% effective infill</td><td>Energy parity on the finishing-pass CNC reference.</td></tr>
+<tr><td>1.26–13.4 price ratio</td><td>Modeled powder-to-bar material price parity range.</td></tr>
+<tr><td>29.4% lead-time reduction</td><td>Reduction required against the reprinting comparison for parity.</td></tr>
+<tr><td>Payback equation</td><td>Additional investment divided by savings per part times production rate.</td></tr>
+</table>
+<div class="note">These are conditional thresholds derived from the thesis model. They are not universal specifications or guarantees.</div>
+`
+}
+};
 
-function show(index){
+function showSlide(index){
   current=Math.max(0,Math.min(slides.length-1,index));
   slides.forEach((s,i)=>s.classList.toggle('active',i===current));
   document.getElementById('counter').textContent=
-    String(current+1).padStart(2,'0')+" / "+String(slides.length).padStart(2,'0');
-  document.getElementById('progress').style.width=
-    ((current+1)/slides.length*100)+"%";
-  document.title=titles[current]+" | Additive Manufacturing";
+    String(current+1).padStart(2,'0')+' / '+String(slides.length).padStart(2,'0');
+  document.getElementById('progress').style.width=((current+1)/slides.length*100)+'%';
+  slides[current].scrollTop=0;
+  document.title=slides[current].dataset.title+' — Additive Manufacturing Thesis';
 }
-function next(){show(current+1)}
-function previous(){show(current-1)}
-
-function toggleNav(){
-  const nav=document.getElementById('navigation');
-  nav.classList.toggle('open');
+function changeSlide(step){showSlide(current+step)}
+function openTopic(key){
+  const t=topics[key];
+  if(!t)return;
+  currentTopic=key;
+  document.getElementById('detailEyebrow').textContent=t.eyebrow;
+  document.getElementById('detailTitle').textContent=t.title;
+  document.getElementById('detailBody').innerHTML=t.html;
+  document.getElementById('overlay').classList.add('open');
+  document.body.style.overflow='hidden';
+  lastTopicText=t.title+'\n\n'+document.getElementById('detailBody').innerText;
+  document.querySelector('.close').focus();
 }
-function jump(i){
-  show(i);
-  document.getElementById('navigation').classList.remove('open');
+function closeTopic(){
+  document.getElementById('overlay').classList.remove('open');
+  document.body.style.overflow='';
 }
-function fullscreen(){
+function outsideClose(e){if(e.target.id==='overlay')closeTopic()}
+function copyTopic(){
+  if(!lastTopicText)return;
+  if(navigator.clipboard)navigator.clipboard.writeText(lastTopicText);
+}
+function toggleExam(){
+  examMode=!examMode;
+  document.body.classList.toggle('exam-mode',examMode);
+  document.getElementById('examBtn').textContent=examMode?'EXAMINER MODE: ON':'EXAMINER MODE';
+}
+function toggleFullscreen(){
   if(!document.fullscreenElement){
     document.documentElement.requestFullscreen?.();
-  } else {
+  }else{
     document.exitFullscreen?.();
   }
 }
+function toggleDrawer(){
+  document.getElementById('drawer').classList.toggle('open');
+  buildIndex();
+}
+function buildIndex(){
+  const grid=document.getElementById('drawerGrid');
+  const q=(document.getElementById('search').value||'').toLowerCase();
+  grid.innerHTML='';
+  slides.forEach((s,i)=>{
+    const title=s.dataset.title;
+    if(!title.toLowerCase().includes(q))return;
+    const b=document.createElement('button');
+    b.className='topic';
+    b.innerHTML='<span><strong>'+String(i+1).padStart(2,'0')+' · '+title+'</strong><small>Open presentation slide</small></span><span class="arrow">↗</span>';
+    b.onclick=()=>{showSlide(i);document.getElementById('drawer').classList.remove('open')};
+    grid.appendChild(b);
+  });
+  Object.entries(topics).forEach(([key,t])=>{
+    if(!t.title.toLowerCase().includes(q)&&!t.eyebrow.toLowerCase().includes(q))return;
+    const b=document.createElement('button');
+    b.className='topic';
+    b.innerHTML='<span><strong>↳ '+t.title+'</strong><small>Open technical deep-dive panel</small></span><span class="arrow">↗</span>';
+    b.onclick=()=>{document.getElementById('drawer').classList.remove('open');openTopic(key)};
+    grid.appendChild(b);
+  });
+}
+function filterIndex(){buildIndex()}
 document.addEventListener('keydown',e=>{
-  if(e.key==='ArrowRight'||e.key===' '){e.preventDefault();next()}
-  if(e.key==='ArrowLeft'){previous()}
-  if(e.key==='Home'){show(0)}
-  if(e.key==='End'){show(slides.length-1)}
-  if(e.key.toLowerCase()==='f'){fullscreen()}
   if(e.key==='Escape'){
-    document.getElementById('navigation').classList.remove('open');
+    closeTopic();
+    document.getElementById('drawer').classList.remove('open');
+    return;
   }
+  if(document.getElementById('overlay').classList.contains('open'))return;
+  if(document.getElementById('drawer').classList.contains('open'))return;
+  if(e.key==='ArrowRight'||e.key==='PageDown'){changeSlide(1)}
+  if(e.key==='ArrowLeft'||e.key==='PageUp'){changeSlide(-1)}
+  if(e.key.toLowerCase()==='f'){toggleFullscreen()}
 });
-const stage=document.getElementById('stage');
-stage.addEventListener('touchstart',e=>{
-  touchStart=e.changedTouches[0].screenX;
+document.addEventListener('touchstart',e=>{
+  touchStartX=e.changedTouches[0].screenX;
 },{passive:true});
-stage.addEventListener('touchend',e=>{
-  const delta=e.changedTouches[0].screenX-touchStart;
-  if(Math.abs(delta)>65){
-    delta<0?next():previous();
-  }
+document.addEventListener('touchend',e=>{
+  if(document.getElementById('overlay').classList.contains('open'))return;
+  if(document.getElementById('drawer').classList.contains('open'))return;
+  const dx=e.changedTouches[0].screenX-touchStartX;
+  if(Math.abs(dx)>75)changeSlide(dx<0?1:-1);
 },{passive:true});
-
-const navgrid=document.getElementById('navgrid');
-titles.forEach((title,i)=>{
-  const button=document.createElement('button');
-  button.className='navitem';
-  button.innerHTML=
-    '<strong>'+String(i+1).padStart(2,'0')+
-    ' · '+title+'</strong><small>Open presentation slide</small>';
-  button.onclick=()=>jump(i);
-  navgrid.appendChild(button);
-});
-show(0);
+showSlide(0);
+buildIndex();
 </script>
 </body>
 </html>
