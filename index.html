@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#080d18">
 <title>Additive Manufacturing — Thesis Colloquium</title>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800;900&family=DM+Sans:wght@400;500;700&family=Space+Mono&display=swap" rel="stylesheet">
@@ -50,12 +50,48 @@ table{width:100%;border-collapse:collapse;margin-top:16px;background:rgba(14,25,
 svg{width:100%;height:auto;display:block}svg text{fill:var(--muted);font:13px "DM Sans",sans-serif}.two{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:16px}.two h3{font-size:21px}.tall .two{grid-template-columns:1fr}
 .tall .inner,.tall .box{width:540px}.tall h1{font-size:54px}.tall h2{font-size:40px}.tall .grid{grid-template-columns:1fr!important;gap:8px}.tall .card{padding:10px 44px 10px 16px}.tall .card .stat{font-size:30px}.tall .flow{grid-template-columns:1fr 1fr}.tall .list{grid-template-columns:1fr 1fr}.tall .bar{grid-template-columns:130px 1fr 100px;font-size:13px}.tall #part,.tall .track{display:none}.tall nav{padding:0 6px;gap:4px}.tall nav button{padding:7px 8px}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+body::before{content:"";position:fixed;inset:-50%;pointer-events:none;background:radial-gradient(circle at 35% 40%,rgba(93,225,230,.10),transparent 22%),radial-gradient(circle at 68% 60%,rgba(167,139,250,.10),transparent 24%);animation:drift 18s ease-in-out infinite alternate}
+@keyframes drift{from{transform:translate(-6%,-4%)}to{transform:translate(8%,6%) scale(1.1)}}
+@keyframes up{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}
+@keyframes grow{from{width:0}}@keyframes shine{to{background-position:200% 0}}@keyframes bob{50%{transform:translateY(-14px)}}@keyframes spin{to{transform:rotateX(60deg) rotateZ(405deg)}}@keyframes draw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+.slide.active .inner>*:not(.grid):not(.cube),.slide.active .card,.slide.active .flow>div{animation:up .65s cubic-bezier(.2,.8,.2,1) backwards;animation-delay:calc(var(--d,0)*70ms)}
+.slide.active .bar b{animation:grow 1.3s .35s cubic-bezier(.2,.8,.2,1) backwards}
+.slide.active .draw{stroke-dasharray:1;animation:draw 1.8s .3s ease backwards}
+.grad,.inner h2 span{background-image:linear-gradient(100deg,#b9ffff,#5de1e6 25%,#659bff 50%,#5de1e6 75%,#b9ffff);background-size:200% 100%;animation:shine 7s linear infinite}
+.slide.active .inner h2 span,.slide.active .grad{animation:shine 7s linear infinite}
+.mark{animation:bob 7s ease-in-out infinite}
+button.card{transition:transform .25s,border-color .25s,box-shadow .25s}button.card:hover{transform:translateY(-4px);box-shadow:0 14px 34px rgba(93,225,230,.12)}
+.box{transition:none}#pop.open #pbody>*{animation:up .45s backwards}
+.cube{position:absolute;right:50px;top:70px;width:150px;height:150px;border:1px solid var(--cyan);transform:rotateX(60deg) rotateZ(45deg);animation:spin 16s linear infinite;box-shadow:0 0 40px rgba(93,225,230,.25),inset 0 0 30px rgba(93,225,230,.12)}
+.cube::before,.cube::after{content:"";position:absolute;inset:24px;border:1px solid var(--blue)}.cube::after{inset:50px;border-color:#a78bfa}
+.inner>.sub{max-width:920px}
+
+/* Phones and small screens: natural flow and scrolling */
+.m .slide{overflow-x:hidden;overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y}
+.m .inner{position:relative;left:auto;top:auto;transform:none;width:100%;max-width:760px;margin:0 auto;padding:20px max(16px,env(safe-area-inset-right)) 28px max(16px,env(safe-area-inset-left));padding-top:calc(20px + env(safe-area-inset-top))}
+.m #stage{bottom:calc(56px + env(safe-area-inset-bottom))}
+.m nav{height:calc(56px + env(safe-area-inset-bottom));padding:0 8px env(safe-area-inset-bottom);gap:6px}
+.m nav button{min-width:44px;height:42px;padding:0 8px;font-size:18px}.m nav .t{display:none}.m .track,.m #part{display:none}
+.m h1{font-size:clamp(30px,10.3vw,72px)}.narrow .plate{grid-template-columns:minmax(0,1fr)}.m h2{font-size:clamp(32px,9vw,46px)}.m h3{font-size:22px}.m .sub{font-size:16px}
+.m .grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px}.m .card{padding:14px 40px 14px 16px;min-width:0}.m .card p{font-size:15px}.m .card .stat{font-size:34px}
+.m .flow,.m .two{grid-template-columns:1fr 1fr}.m .list{grid-template-columns:1fr 1fr}
+.m .cube{display:none}.m .mark{position:absolute;top:6px;bottom:auto;right:10px;font-size:64px;color:rgba(93,225,230,.09);animation:none}
+.m .callout{font-size:15px}.m .refs a{padding:8px 12px}
+.m #pop.open{display:block}.m .box{left:0;top:0;transform:none;width:100%;height:100%;overflow-y:auto;border:0;border-radius:0;padding:calc(16px + env(safe-area-inset-top)) 16px calc(24px + env(safe-area-inset-bottom))}.m .head h2{font-size:26px}.m .x{min-width:44px;height:44px}.m .point{font-size:16px;padding:10px 14px}.m #q{font-size:16px}
+.narrow .grid,.narrow .two,.narrow .flow,.narrow .list{grid-template-columns:minmax(0,1fr)!important}
+.narrow .bar{grid-template-columns:1fr auto!important;gap:4px 10px;font-size:14px;margin:12px 0}.narrow .bar i{grid-column:1/-1;grid-row:2}
+.narrow th,.narrow td{padding:8px;font-size:14px}
+.narrow table.wide,.narrow .wide tbody,.narrow .wide tr,.narrow .wide td{display:block}.narrow .wide tr:first-child{display:none}.narrow .wide td::before{content:attr(data-h);display:block;color:var(--cyan);font:700 18px "Barlow Condensed",sans-serif;text-transform:uppercase;margin-bottom:4px}
+.narrow svg text{font-size:19px}
+.short .inner{max-width:960px;padding-top:12px}.short h1{font-size:44px}.short h2{font-size:30px}.short .grid{grid-template-columns:repeat(3,minmax(0,1fr))!important}.short nav,.short.m nav{height:46px}.short.m #stage{bottom:46px}.short nav button{height:36px}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 <main id="stage"></main>
 <nav aria-label="Presentation controls">
-<button onclick="overview()">Overview</button><button onclick="search()">Search</button><button onclick="full()">Full screen</button>
+<button onclick="overview()" aria-label="Overview">☰<span class="t"> Overview</span></button><button onclick="search()" aria-label="Search">⌕<span class="t"> Search</span></button><button id="fs" onclick="full()" aria-label="Full screen">⛶<span class="t"> Full screen</span></button>
 <div class="prog"><span id="part"></span><div class="track"><div id="fill"></div></div><span id="count"></span></div>
 <button onclick="show(cur-1)" aria-label="Previous slide">←</button><button onclick="show(cur+1)" aria-label="Next slide">→</button>
 </nav>
@@ -122,7 +158,7 @@ const S=[
 ["Break-even","*~29 days","Industrial case","Meaning~Time to recover the additional mold cost.|Applies to~This high-output 8-cavity mold only.|Evidence~Chan 2025."]]],[3,[
 ["Cycle time","*−11%","Thick-walled part","Part~Thick-walled PP-R reducing tee.|Cycle~50.7 s down to 45.2 s.|Cooling~28.0 s down to 22.5 s."],
 ["Peak cavity temperature","*−8%","Thick-walled part","Measured~48.9 °C down to 45.0 °C.|Method~Thermocouple.|Insert~316L built by laser powder bed fusion."],
-["Part deviation (mm)","*0.08 → 0.06","Thick-walled part","Meaning~Mean part deviation became smaller.|Compared with~A conventionally cooled mold.|Note~A copper-beryllium mold cut cycle time more (18%) and paid back faster."]]]],c:"Benefits are real but depend on the part and the mold.",r:"chn bai pti cht gas liu",w:"<b>§4.4.3</b>, pages 84–97"},
+["Part deviation (mm)","*0.08 → 0.06","Thick-walled part","Meaning~Mean part deviation became smaller.|Compared with~A conventionally cooled mold.|Note~A copper-beryllium mold cut cycle time more (18%) and needed a smaller demand increase to pay back (8-fold against 18-fold). Neither met the three-year criterion at current demand."]]]],c:"Benefits are real but depend on the part and the mold.",r:"chn bai pti cht gas liu",w:"<b>§4.4.3</b>, pages 84–97"},
 {n:"Answers",part:"Discussion",h:"Answers to the <span>questions</span>",g:[[3,[
 ["RQ1","Cooling improves","Conformal channels shorten cooling and cycle times and reduce warpage.","Effect~Shorter cooling and cycle times.|Quality~More uniform shrinkage and less warpage.|Evidence~−56% cooling and −15% cycle time in industry."],
 ["RQ2","Material yes, energy unsure","20.5–71.2% less steel (up to 92.5% in scenarios). Energy depends on the reference.","Material~20.5% to 71.2% saving, up to 92.5% in scenarios.|Energy~Depends on the CNC reference.|Cost~Depends on the powder-to-bar price ratio."],
@@ -147,36 +183,42 @@ const S=[
 ["Material","Clear saving potential","Especially with lightweighting.","Finding~Savings are clear for the case insert.|Largest~With infill and topology scenarios.|Caution~Those are model-based, not measured."],
 ["Energy","Still uncertain","Not currently a reliable reason to choose AM.","Finishing-pass reference~AM needs more energy.|Inventory reference~Lightweighted AM can need less.|Verdict~Still open."],
 ["Performance","Faster cooling","Shown in industry and in a measured study.","Industry~−56% cooling and −15% cycle time.|Study~−11% cycle time and −8% peak temperature.|Caution~Depends on part and mold."],
-["Adoption","Selective and hybrid","AM will not make the machined mold obsolete.","Choose AM~Where redesign, lightweighting and conformal cooling combine.|Use hybrid~Print little, machine critical surfaces.|Outlook~Machined molds remain."]]]],r:"mat chn bai",w:"<b>§5.8</b>, pages 121–123"},
+["Adoption","Selective and hybrid","AM will not make the machined mold obsolete.","Choose AM~Where redesign, lightweighting and conformal cooling combine.|Use hybrid~Print little, machine critical surfaces.|Outlook~Machined molds remain."]]]],r:"mat chn bai",w:"<b>§5.8</b>, pages 121–122"},
 {n:"Questions",part:"Conclusion",h:"Thank you. <span>Questions?</span>",g:[[2,[
 ["","Key references","Matos 2026, Chan 2025, Baifus 2026, Mohammadkamal 2026, Segovia-Guerrero 2025, Rábalo 2025","Case masses~Matos 2026.|Cooling~Chan 2025 and Baifus 2026.|Full list~Thesis bibliography, pages 145–156."],
 ["","How to read the numbers","Measured, review-reported, calculated and scenario values are kept apart.","Measured~Reported from industry or a study.|Calculated~Derived by the author.|Scenario~An illustrative bound, not a measurement."]]]],r:"mat chn bai moh seg rab",w:"<b>Bibliography</b>, pages 145–156"}];
 
 const SRC={"Two routes": ["Shinde & Ashtankar (2017); masses: Matos et al. (2026)", "Rábalo et al. (2025); Mohammadkamal et al. (2026)", "Rábalo et al. (2025); TCT Magazine (2025)"], "Problem": ["Masses: Matos et al. (2026, Tables 1–2). Ratio and yearly total: author’s calculation (Appendix A)", "Gaspar-Cunha et al. (2025), thesis Table 1.1.1.1", "Cozzolino et al. (2025); thesis §4.4", "Segovia-Guerrero et al. (2025)"], "Importance": ["Thesis §1.5", "Chan et al. (2025); thesis Table 1.1.1.1", "Segovia-Guerrero et al. (2025); Mohammadkamal et al. (2026)"], "Research Questions": ["Thesis §1.4", "Thesis §1.4", "Thesis §1.4", "Thesis §1.3"], "Processes": ["Mohammadkamal et al. (2026); Ulhakim et al. (2025)", "3Dnatives (2025); Das et al. (2026)", "Author’s scenario using Met3DP (2025a); Redeker et al. (2025)", "Rábalo et al. (2025)"], "Methodology": ["Matos et al. (2026)", "Thesis Chapter 3 and bibliography"], "Material Results": ["Matos et al. (2026) masses; author’s model (Appendix A)", "Matos et al. (2026); author’s calculation", "Author’s calculation, thesis §4.4.1"], "Energy Results": ["Author’s calculation, thesis §4.4.2", "Author’s calculation, thesis §4.4.2", "Author’s calculation, thesis §4.4.2", "Matos et al. (2026); thesis §4.3.2", "Author’s calculation, thesis §4.4.2"], "Cooling Results": ["Chan et al. (2025)", "Chan et al. (2025)", "Chan et al. (2025)", "Baifus et al. (2026)", "Baifus et al. (2026)", "Baifus et al. (2026)"], "Answers": ["Chan et al. (2025); Baifus et al. (2026)", "Author’s calculation from Matos et al. (2026)", "Thesis §5.2 and §5.8"], "Industry": ["Fraunhofer ILT (2025)", "Chan et al. (2025)", "Segovia-Guerrero et al. (2025)", "Das et al. (2026)", "Gülçür et al. (2025)", "Mohammadkamal et al. (2026)"], "Limitations": ["Thesis §5.6", "Thesis §5.6", "Thesis §5.6", "Thesis §5.6"], "Contribution": ["Thesis §5.5", "Thesis §5.5", "Thesis §5.5"], "Conclusion": ["Thesis §5.8", "Thesis §5.8", "Thesis §5.8", "Thesis §5.8"], "Questions": ["Thesis bibliography", "Thesis §5.8"]};
 S.forEach(s=>{let i=0;(s.g||[]).forEach(g=>g[1].forEach(c=>{if(SRC[s.n])c[4]=SRC[s.n][i++]}))});
+const LOC={"Background": ["<b>§1.1.1</b>, page 2", "<b>§1.1.1</b>, page 2", "<b>§1.1.1</b>, page 4"], "Two routes": ["<b>§1.1.1 and §3.5.1</b>, pages 2, 48", "<b>§1.1</b>, pages 1–11", "<b>§1.1.3</b>, page 9"], "Case Study": ["<b>§1.1.2 and §3.2</b>, pages 4–5, 44", "<b>§3.2 and §3.5.1</b>, pages 44, 48", "<b>§3.2 and §5.6</b>, pages 44, 117–118"], "Problem": ["<b>§3.5.1 and §4.2.2</b>, pages 48, 66–70", "<b>§1.1.1</b>, page 2", "<b>§1.2 and §4.4.2</b>, pages 13, 82–84", "<b>§4.4</b>, page 93"], "Importance": ["<b>§1.5</b>, pages 15–16", "<b>§1.5</b>, pages 15–16", "<b>§1.5</b>, pages 15–16", "<b>§2.4</b>, page 39", "<b>§1.3, §1.5</b>, pages 14–16"], "Research Questions": ["<b>§1.4</b>, pages 14–15", "<b>§1.4</b>, pages 14–15", "<b>§1.4</b>, pages 14–15", "<b>§1.3</b>, page 14"], "Processes": ["<b>§2.1.2</b>, pages 21–23", "<b>§2.1.1</b>, pages 17–21", "<b>§3.5.1</b>, page 49", "<b>§2.2 and §5.4.1</b>, pages 23–37, 111–113"], "Methodology": ["<b>§3.2 and §3.5.1</b>, pages 44, 48", "<b>Chapter 3 and bibliography</b>, pages 42–61, 145–156"], "Material Results": ["<b>§4.2.2–4.2.3</b>, pages 66–73", "<b>§3.5.1 and §4.2.2</b>, pages 48, 66–70", "<b>§4.4.1</b>, pages 79–82"], "Energy Results": ["<b>§4.2.2 and §4.4.2</b>, pages 66–70, 82–84", "<b>§4.2.2 and §4.4.2</b>, pages 66–70, 82–84", "<b>§4.2.2 and §4.4.2</b>, pages 66–70, 82–84", "<b>§4.3.2</b>, pages 74–78", "<b>§4.4.2</b>, pages 82–84"], "Cooling Results": ["<b>§4.2.1 and §4.4.3</b>, pages 65, 84–97", "<b>§4.2.1 and §4.4.3</b>, pages 65, 84–97", "<b>§4.2.1 and §4.4.3</b>, pages 65, 84–97", "<b>§4.4.3</b>, pages 88–89", "<b>§4.4.3</b>, pages 88–89", "<b>§4.4.3</b>, pages 89, 96"], "Industry": ["<b>§5.4.1</b>, page 112", "<b>§5.4.1</b>, page 112", "<b>§5.4.1</b>, page 112", "<b>§5.4.1</b>, page 112", "<b>§1.1.2 and §5.4.1</b>, pages 5, 112", "<b>§1.1.3 and §4.2.1</b>, pages 9, 63–66"]};
+S.forEach(s=>{let i=0;(s.g||[]).forEach(g=>g[1].forEach(c=>{if(LOC[s.n])c[5]=LOC[s.n][i++]}))});
 const $=id=>document.getElementById(id),cards=[];
 const title=`<div class="eyebrow">Master Thesis · Digital Technologies &amp; Management · M.Sc.</div><h3>FOM Hochschule für Oekonomie &amp; Management, Essen</h3><h1>Additive<br><span class="grad">Manufacturing</span></h1><h2 style="font-size:36px;margin-top:10px">The Next Step in Mold Production</h2><p class="sub">Evaluating additive manufacturing in mold production through material use, energy demand, conformal cooling and industrial implementation.</p><dl class="plate"><div><dt>Submitted by</dt><dd>Niraj Sujit Naidu</dd></div><div><dt>First reviewer</dt><dd>Prof. Dr. Thomas Russack</dd></div><div><dt>Matriculation no.</dt><dd>763877</dd></div><div><dt>Submission date</dt><dd>29.12.2026</dd></div></dl>`;
 const bars=(t,max,a)=>`<div class="card"><h3>${t}</h3>${a.map(([l,v,x])=>`<div class="bar" style="grid-template-columns:130px 1fr 105px"><span>${l}</span><i><b style="width:${v/max*100}%"></b></i><em>${x||v}</em></div>`).join("")}</div>`;
-const Y=v=>260-v/4800*240,X=p=>55+p*4.2;
-const ln=(v1,v2,col,dash,x1=0)=>`<line x1="${X(x1)}" y1="${Y(v1)}" x2="${X(100)}" y2="${Y(v2)}" stroke="${col}" stroke-width="2.5" stroke-dasharray="${dash}"/>`;
+const Y=v=>260-v/4800*240,X=p=>55+p*4;
+const ln=(v1,v2,col,dash,x1=0)=>`<line x1="${X(x1)}" y1="${Y(v1)}" x2="${X(100)}" y2="${Y(v2)}" stroke="${col}" stroke-width="2.5" ${dash?`stroke-dasharray="${dash}"`:`class="draw" pathLength="1"`}/>`;
 const C={
 mat:()=>bars("Material per insert (kg)",56.3,[["CNC billet",56.3],["AM 100%",44.78],["AM 75%",35.26],["AM 50%",25.74],["AM 25%",16.22],["AM 10%",10.51]]),
 year:()=>bars("Bought per year (kg)",2815,[["CNC, 10 inserts",563],["AM 25%, 10",162.2],["CNC, 25 inserts",1407.5],["AM 25%, 25",405.5],["CNC, 50 inserts",2815],["AM 25%, 50",811]]),
 en:()=>bars("Energy per insert (kWh)",4509,[["CNC finishing",543,"≈543"],["AM 10%",1058,"788–1,058"],["AM 25%",1633,"1,217–1,633"],["AM 60% lighter",1804,"1,343–1,804"],["AM dense",4509,"3,359–4,509"],["CNC inventory",4176,"≈4,176"]]),
 line:()=>`<div class="card"><h3>Energy vs effective infill (kWh)</h3><svg viewBox="0 0 500 300" role="img" aria-label="AM energy rises with infill">${[0,1200,2400,3600,4800].map(v=>`<text x="8" y="${Y(v)+4}">${v}</text>`).join("")}${[0,25,50,75,100].map(p=>`<text x="${X(p)-10}" y="280">${p}%</text>`).join("")}${ln(503,3359,"#5de1e6","")}${ln(675,4509,"#a78bfa","")}${ln(543,543,"#ffb86b","8 5")}${ln(4176,4176,"#ffb86b","2 5")}<text x="70" y="${Y(4176)-7}">CNC inventory ≈4,176</text><text x="300" y="${Y(543)+17}">CNC finishing ≈543</text></svg><p>Cyan: AM at 75 kWh/kg. Purple: AM at 100.7 kWh/kg.</p></div>`};
-const table=t=>`<table>${t.map((r,i)=>`<tr>${r.map(x=>i?`<td>${x}</td>`:`<th>${x}</th>`).join("")}</tr>`).join("")}</table>`;
+const table=t=>`<table class="${t.length==2?"wide":""}">${t.map((r,i)=>`<tr>${r.map((x,j)=>i?`<td data-h="${t[0][j]}">${x}</td>`:`<th>${x}</th>`).join("")}</tr>`).join("")}</table>`;
 function card(c,w){const i=cards.push({c,w})-1,big=c[1][0]=="*";return `<button class="card" onclick="topic(${i})">${c[0]?`<span class="tag">${c[0]}</span>`:""}${big?`<span class="stat">${c[1].slice(1)}</span>`:`<h3>${c[1]}</h3>`}<p>${c[2]}</p><span class="go" aria-hidden="true">↗</span></button>`}
 $("stage").innerHTML=S.map((s,i)=>`<section class="slide"><div class="mark" aria-hidden="true">${String(i+1).padStart(2,"0")}</div><div class="inner">${i?`<h2>${s.h}</h2>`:title}${s.sub?`<p class="sub">${s.sub}</p>`:""}${s.table?table(s.table):""}${s.two?`<div class="two">${s.two.map(k=>C[k]()).join("")}</div>`:""}${s.flow?`<div class="flow">${s.flow.map(f=>`<div>${f}</div>`).join("")}</div>`:""}${s.bars?s.bars.map(b=>`<div class="bar"><span>${b[0]}</span><i><b style="width:${b[1]}%"></b></i><em>${b[2]}</em></div>`).join(""):""}${(s.g||[]).map(g=>`<div class="grid" style="grid-template-columns:repeat(${g[0]},1fr)">${g[1].map(c=>card(c,s.w)).join("")}</div>`).join("")}${s.c?`<div class="callout"><b>In short:</b> ${s.c}</div>`:""}${s.r?`<div class="refs"><b>References</b>${s.r.split(" ").map(k=>`<a href="${R[k][1]}" target="_blank" rel="noopener">${R[k][0]} ↗</a>`).join("")}</div>`:""}<div class="where">In the thesis: ${s.w}</div></div></section>`).join("");
-const slides=[...document.querySelectorAll(".slide")];let cur=0;
-function fit(){document.documentElement.classList.toggle("tall",innerHeight>innerWidth);
-const f=(e,w,h)=>e.style.setProperty("--s",Math.min((w-32)/e.offsetWidth,(h-24)/e.offsetHeight,1.7));
+const slides=[...document.querySelectorAll(".slide")];
+slides[0].querySelector(".inner").insertAdjacentHTML("beforeend",'<div class="cube" aria-hidden="true"></div>');
+slides.forEach(s=>s.querySelectorAll(".inner>*:not(.grid),.card,.flow>div").forEach((e,i)=>e.style.setProperty("--d",Math.min(i,12))));
+if(!document.documentElement.requestFullscreen&&!document.documentElement.webkitRequestFullscreen)$("fs").hidden=true;let cur=0;
+function fit(){const r=document.documentElement.classList,W=innerWidth,H=innerHeight,m=W<1000||H<540;
+r.toggle("m",m);r.toggle("narrow",m&&W<600);r.toggle("short",m&&H<540&&W>H);
+const f=(e,w,h)=>{if(m)e.style.removeProperty("--s");else e.style.setProperty("--s",Math.min((w-32)/e.offsetWidth,(h-24)/e.offsetHeight,1.7))};
 const st=$("stage");f(slides[cur].querySelector(".inner"),st.clientWidth,st.clientHeight);
-if($("pop").classList.contains("open"))f(document.querySelector(".box"),innerWidth,innerHeight)}
-function show(n){cur=Math.max(0,Math.min(S.length-1,n));slides.forEach((s,i)=>s.classList.toggle("active",i==cur));$("part").textContent=S[cur].part;$("count").textContent=(cur+1)+" / "+S.length;$("fill").style.width=(cur+1)/S.length*100+"%";fit()}
-function pop(t,html){$("ptitle").textContent=t;$("pbody").innerHTML=html;$("pop").classList.add("open");fit()}
+if($("pop").classList.contains("open"))f(document.querySelector(".box"),W,H)}
+function show(n){cur=Math.max(0,Math.min(S.length-1,n));slides.forEach((s,i)=>s.classList.toggle("active",i==cur));slides[cur].scrollTop=0;$("part").textContent=S[cur].part;$("count").textContent=(cur+1)+" / "+S.length;$("fill").style.width=(cur+1)/S.length*100+"%";fit()}
+function pop(t,html){$("ptitle").textContent=t;$("pbody").innerHTML=html;$("pop").classList.add("open");document.querySelector(".box").scrollTop=0;fit()}
 function shut(){$("pop").classList.remove("open")}
 const name=c=>c[1].replace("*",c[0]+": ");
-function topic(i){const{c,w}=cards[i];pop(name(c),c[3].split("|").map(p=>{const[a,b]=p.split("~");return `<div class="point"><h4>${a}</h4>${b}</div>`}).join("")+`<div class="where"><b>Source:</b> ${c[4]}<br>In the thesis: ${w}</div>`)}
+function topic(i){const{c,w}=cards[i];pop(name(c),c[3].split("|").map(p=>{const[a,b]=p.split("~");return `<div class="point"><h4>${a}</h4>${b}</div>`}).join("")+`<div class="where"><b>Source:</b> ${c[4]}<br>In the thesis: ${c[5]||w}</div>`)}
 function overview(){pop("Slide overview",`<div class="list">${S.map((s,i)=>`<button onclick="shut();show(${i})">${i+1}. ${s.n}</button>`).join("")}</div>`)}
 function search(){pop("Find a topic",`<input id="q" placeholder="Type: material, energy, cooling, cost…" oninput="find()"><div class="list" id="res" style="min-height:260px;align-content:start"></div>`);find();$("q").focus()}
 function find(){const q=$("q").value.toLowerCase();$("res").innerHTML=cards.map((x,i)=>[x.c,i]).filter(([c])=>c.join(" ").toLowerCase().includes(q)).slice(0,12).map(([c,i])=>`<button onclick="topic(${i})">${name(c)}</button>`).join("")||"<p>No matching topics.</p>"}
