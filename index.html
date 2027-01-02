@@ -148,6 +148,16 @@ mark{background:rgba(93,225,230,.3);color:var(--text);border-radius:3px}
 .ph .inner.flex.c2 .two{gap:8px;margin-top:8px}.ph .inner.flex.c2 .two .card{padding:8px 12px}
 .ph .inner.flex.c3 .grid .card h3~p{display:none}
 .ph .inner.flex.c3 .grid .card{min-height:44px}
+/* Desktop: no rotating square, QR at the top so the slide number stays clear, draggable page dot */
+html:not(.m) .cube{display:none}
+html:not(.m) .inner:not(.w2) .cover-side{align-self:start}
+html:not(.m) .inner.flex:not(.w2) .cover{grid-template-columns:minmax(0,1fr) 168px;gap:12px}
+html:not(.m) .inner.flex:not(.w2) .qr{padding:12px}html:not(.m) .inner.flex:not(.w2) .qr b{font-size:19px}
+html:not(.m) .track{position:relative;border-radius:3px;cursor:pointer;touch-action:none}
+html:not(.m) .track::before{content:"";position:absolute;inset:-14px -9px}
+html:not(.m) #fill{position:relative}
+html:not(.m) #fill::after{content:"";position:absolute;right:-7px;top:50%;width:14px;height:14px;margin-top:-7px;border-radius:50%;background:var(--cyan);box-shadow:0 0 10px rgba(93,225,230,.8)}
+html:not(.m) .track:active{cursor:grabbing}
 </style>
 </head>
 <body>
@@ -337,6 +347,11 @@ addEventListener("keydown",e=>{if(e.key=="Escape")return shut();if($("pop").clas
 if(e.key=="ArrowRight"||e.key=="PageDown")show(cur+1);if(e.key=="ArrowLeft"||e.key=="PageUp")show(cur-1);if(e.key=="Home")show(0);if(e.key=="End")show(S.length-1);if(e.key=="f")full()});
 let x0,y0;$("stage").addEventListener("touchstart",e=>{x0=e.changedTouches[0].clientX;y0=e.changedTouches[0].clientY},{passive:true});
 $("stage").addEventListener("touchend",e=>{const dx=e.changedTouches[0].clientX-x0,dy=e.changedTouches[0].clientY-y0;if(Math.abs(dx)>70&&Math.abs(dx)>Math.abs(dy))show(cur-Math.sign(dx))});
+// Page bar: click or drag the dot, or turn the mouse wheel over the bar.
+const track=document.querySelector(".track"),scrub=e=>{const r=track.getBoundingClientRect(),n=Math.max(0,Math.min(S.length-1,Math.round((e.clientX-r.left)/r.width*S.length)-1));if(n!==cur)show(n)};
+track.addEventListener("pointerdown",e=>{e.preventDefault();track.setPointerCapture(e.pointerId);scrub(e)});
+track.addEventListener("pointermove",e=>{if(track.hasPointerCapture(e.pointerId))scrub(e)});
+let wheelAt=0;document.querySelector(".prog").addEventListener("wheel",e=>{e.preventDefault();const d=e.deltaY||e.deltaX;if(d&&e.timeStamp-wheelAt>150){wheelAt=e.timeStamp;show(cur+Math.sign(d))}},{passive:false});
 addEventListener("resize",fit);document.fonts&&document.fonts.ready.then(fit);show(0);
 </script>
 </body>
